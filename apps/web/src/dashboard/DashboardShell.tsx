@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
-import { BadgeCheck, ClipboardCheck, CreditCard, DollarSign, ExternalLink, Flag, FolderKanban, LayoutDashboard, ListChecks, LogOut, Menu, MessageCircle, Package, ScrollText, ShieldCheck, SlidersHorizontal, Star, Store, Tags, Truck, UserRound, UserRoundCheck, Users, X } from 'lucide-react'
+import { BadgeCheck, CalendarDays, ClipboardCheck, ClipboardList, CreditCard, DollarSign, ExternalLink, Flag, FolderKanban, LayoutDashboard, ListChecks, LogOut, Menu, MessageCircle, Package, ScrollText, ShieldCheck, SlidersHorizontal, Star, Store, Tags, Truck, UserRound, UserRoundCheck, Users, X } from 'lucide-react'
 import { can, STAFF_ROLE_LABEL } from '@voxbazaar/shared'
 import { useSession } from '../state/session'
 import { href, navigate } from '../lib/router'
@@ -19,6 +19,10 @@ const sellerNavigation: NavGroup[] = [
     { label: 'Orders', url: '/studio/orders', icon: ListChecks },
     { label: 'Messages', url: '/studio/messages', icon: MessageCircle },
     { label: 'Reviews', url: '/studio/reviews', icon: Star },
+  ] },
+  { title: 'Event Bazaar', items: [
+    { label: 'Apply for a Booth', url: '/studio/events', icon: CalendarDays },
+    { label: 'My Applications', url: '/studio/applications', icon: ClipboardList },
   ] },
   { title: 'Settings', items: [
     { label: 'Shipping', url: '/studio/shipping', icon: Truck },
@@ -55,7 +59,7 @@ function Sidebar({ name, groups, isActive, onNavigate, onClose }: { name: string
   return <div className="flex h-full flex-col">
     <div className="flex items-center justify-between gap-2 px-5 pb-4 pt-5">
       <a href={href('/')} aria-label="VoxBazaar marketplace home" className="flex items-center gap-2.5 no-underline">
-        <span className="vb-brand-icon size-9 text-xl" aria-hidden="true">V</span>
+        <img src="/images/voxbazaar-mark.svg" alt="" width={300} height={265} className="block h-auto w-10 shrink-0" />
         <span><b className="block font-display text-[19px] leading-none tracking-[-.04em] text-[#102448]">VoxBazaar</b><small className="mt-1 block text-[11px] font-semibold uppercase tracking-[.1em] text-muted">{name}</small></span>
       </a>
       {onClose && <button type="button" onClick={onClose} aria-label="Close navigation" className="btn-reset grid size-11 place-items-center rounded-lg hover:bg-[#F0F4FA]"><X size={21} /></button>}

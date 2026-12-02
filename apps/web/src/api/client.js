@@ -78,11 +78,12 @@ export async function request(method, path, { body, query, auth = true, retry = 
     throw new ApiError(0, 'NETWORK_ERROR', 'We could not reach VoxBazaar. Check your connection and try again.')
   }
 
-  if (res.status === 401 && auth && retry && path !== '/api/auth/refresh') {
-    if (await refreshSession()) return request(method, path, { body, query, auth, retry: false, signal, headers: extraHeaders })
-  }
   const text = await res.text()
   const json = text ? safeJson(text) : null
+  // STAFF_REAUTH means the Marketplace Admin staff session ended, not the ordinary sign-in: refreshing cannot fix it.
+  if (res.status === 401 && auth && retry && path !== '/api/auth/refresh' && json?.error?.code !== 'STAFF_REAUTH') {
+    if (await refreshSession()) return request(method, path, { body, query, auth, retry: false, signal, headers: extraHeaders })
+  }
   if (!res.ok || json?.success === false) {
     const err = json?.error || {}
     throw new ApiError(res.status, err.code || 'HTTP_' + res.status, err.message || 'Something went wrong. Please try again.', err.details)

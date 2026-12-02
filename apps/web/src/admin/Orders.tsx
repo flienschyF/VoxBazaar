@@ -57,7 +57,7 @@ function OrdersPage() {
   
   return <div className="flex flex-col gap-5">
     <PageHeader overline="Marketplace Admin" title="Orders & refunds" description="Every buyer order with its shop orders. Refunds are issued per shop order, up to what that shop order still holds." />
-    <Async resource={res}>{(list) => {
+    <Async resource={res} skeleton="list">{(list) => {
       const counts = Object.fromEntries(FILTERS.map(([k, , f]) => [k, list.filter(f).length]))
       const shown = list.filter(FILTERS.find(([k]) => k === filter)![2])
       const open = list.find((o) => o.id === openId)

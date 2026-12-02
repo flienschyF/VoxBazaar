@@ -39,6 +39,32 @@ const ROLE_USERS = {
 }
 const userDto = (email) => { const a = ACCOUNTS[email]; return a && { id: a.id, email, fullName: a.fullName, role: a.role, staffRole: a.staffRole, shopId: a.shopId, status: a.status } }
 
+// ---- Event Bazaar (migrations 0015-0016, routes/events.ts). v1 events are free: no money field here. ----
+const EVENTS = [
+  { id: 'evt_spring', slug: 'blue-ridge-spring-market', name: 'Blue Ridge Spring Market',
+    description: 'An outdoor market for makers from across the Carolinas.',
+    startsAt: '2027-04-17T14:00:00.000Z', endsAt: '2027-04-17T21:00:00.000Z', timeZone: 'America/New_York',
+    city: 'Asheville', state: 'NC', stateName: 'North Carolina', venueName: 'Riverside Pavilion',
+    venueAddress: '400 Riverside Drive', applicationsOpen: true, applicationsCloseAt: '2027-03-20T04:00:00.000Z',
+    capacityBooths: 24, boothCount: 21, organizer: { publicName: 'Blue Ridge Makers Guild' }, when: 'soon' },
+  { id: 'evt_harbor', slug: 'harbor-night-bazaar', name: 'Harbor Night Bazaar',
+    description: 'Evening bazaar on the waterfront.',
+    startsAt: '2026-11-28T23:00:00.000Z', endsAt: '2026-12-02T04:00:00.000Z', timeZone: 'America/New_York',
+    city: 'Norfolk', state: 'VA', stateName: 'Virginia', venueName: 'Harbor Hall', venueAddress: null,
+    applicationsOpen: true, applicationsCloseAt: null, capacityBooths: null, boothCount: 4,
+    organizer: { publicName: 'Harbor Arts Co-op' }, when: 'now' },
+  { id: 'evt_full', slug: 'piedmont-holiday-fair', name: 'Piedmont Holiday Fair',
+    description: 'Indoor holiday fair. Every booth is taken.',
+    startsAt: '2026-12-19T15:00:00.000Z', endsAt: '2026-12-19T22:00:00.000Z', timeZone: 'America/New_York',
+    city: 'Durham', state: 'NC', stateName: 'North Carolina', venueName: 'Piedmont Hall', venueAddress: null,
+    applicationsOpen: true, applicationsCloseAt: null, capacityBooths: 12, boothCount: 12,
+    organizer: { publicName: 'Piedmont Craft Council' }, when: 'soon' },
+]
+const publicEvent = ({ when, ...e }) => e
+const EVENT_TENANTS = {
+  evt_harbor: [{ boothCode: 'A1', sellsDescription: 'Hand-dyed scarves', shopSlug: 'mountain-clay-studio', shopName: 'Mountain Clay Studio' }],
+}
+
 const err = (status, code, message, details) => [status, { error: { code, message, ...(details ? { details } : {}) } }]
 const invalid = (details) => err(422, 'VALIDATION_ERROR', 'Please check the highlighted fields.', details)
 const ok = (data, meta = {}) => [200, { data, meta }]
@@ -129,9 +155,12 @@ export function startFixtureApi({ port = 4000 } = {}) {
   let seq = 0
   // H3 contracts (routes/admin.ts, routes/seller.ts on feature/h3-*): verification digests, staff enrollment tokens, conflicts.
   let digestVersions, conflictNext, verificationStatus, verifiedOnSubmit, enrollSeq, mfaEnrollment
+  // Event Bazaar: the caller's own applications, and booths handed out by the organizer.
+  let applications, applicationSeq, eventBoothCounts
   const reset = (s = 'seed') => {
     scenario = s; sellerEdits = null; versions = {}; noVersion = false; lastProductBody = null; orderEdits = {}; shopEdit = null; shippingEdit = null
     payoutOverride = null; adminShopEdits = {}; adminProductEdits = {}; failNext = []; reset3b(s)
+    applications = []; applicationSeq = 0; eventBoothCounts = {}
     digestVersions = {}; conflictNext = null; verificationStatus = 'verified'; verifiedOnSubmit = false; enrollSeq = 0; mfaEnrollment = { begun: false, confirmed: false, wrong: 0 }
   }
   // Synthetic stand-in for verification_digest(data): changes whenever the submission changes (changeVerification).
@@ -252,6 +281,60 @@ export function startFixtureApi({ port = 4000 } = {}) {
     if (key === 'POST /api/auth/password-reset') return send(ok({ sent: true }))
     // Signed-in areas answer 401 without a valid access token, so the client's refresh-and-retry path runs.
     if (!user && !path.startsWith('/api/admin/mfa/') && (/^\/api\/(seller|admin)\//.test(path) || key === 'GET /api/orders' || key === 'GET /api/messages/threads')) return unauthenticated()
+
+    // ---- Event Bazaar ----
+    // Mirrors routes/events.ts: the listing is public; applying and the applications list need a member.
+    const eventOf = (slug) => EVENTS.find((e) => e.slug === slug)
+    const boothCountOf = (e) => e.boothCount + (eventBoothCounts[e.id] || 0)
+    const withCount = (e) => ({ ...publicEvent(e), boothCount: boothCountOf(e) })
+    const myApplicationDto = (a) => {
+      const e = EVENTS.find((x) => x.id === a.eventId)
+      return { id: a.id, eventId: a.eventId, eventSlug: e?.slug ?? null, eventName: e?.name ?? null, eventStartsAt: e?.startsAt ?? null,
+        shopId: a.shopId, sellsDescription: a.sellsDescription, status: a.status, statusReason: a.statusReason,
+        boothCode: a.boothCode, createdAt: a.createdAt, decidedAt: a.decidedAt }
+    }
+    if (key === 'GET /api/events') {
+      const when = q.get('when') || 'all'
+      const rows = EVENTS.filter((e) => (when === 'all' ? true : e.when === when)).filter((e) => !q.get('state') || e.state === q.get('state'))
+      return send(ok(rows.map(withCount), { total: rows.length, page: 1, limit: 48 }))
+    }
+    if (key === 'GET /api/events/my-applications') {
+      if (!user) return unauthenticated()
+      const rows = applications.filter((a) => a.userId === user.id).map(myApplicationDto)
+      return send(ok(rows, { total: rows.length }))
+    }
+    const mam = path.match(/^\/api\/events\/my-applications\/([^/]+)$/)
+    if (mam && req.method === 'PATCH') {
+      if (!user) return unauthenticated()
+      const a = applications.find((x) => x.id === mam[1] && x.userId === user.id)
+      if (!a) return send(err(404, 'NOT_FOUND', 'Application not found'))
+      if (body?.status !== 'withdrawn') return send(err(422, 'VALIDATION_ERROR', 'Please check the highlighted fields.', [{ field: 'status', message: 'Only withdrawn is allowed' }]))
+      if (a.status !== 'pending') return send(err(409, a.status === 'accepted' ? 'APPLICATION_LOCKED' : 'APPLICATION_CLOSED', 'This application can no longer be withdrawn.'))
+      a.status = 'withdrawn'; a.decidedAt = new Date().toISOString()
+      return send(ok(myApplicationDto(a)))
+    }
+    const eam = path.match(/^\/api\/events\/([^/]+)\/applications$/)
+    if (eam && req.method === 'POST') {
+      if (!user) return unauthenticated()
+      const e = eventOf(decodeURIComponent(eam[1]))
+      if (!e) return send(err(404, 'NOT_FOUND', 'Event not found'))
+      const sells = String(body?.sellsDescription ?? '').trim()
+      if (sells.length < 2 || sells.length > 1000) return send(err(422, 'VALIDATION_ERROR', 'Please check the highlighted fields.', [{ field: 'sellsDescription', message: 'Use 2 to 1000 characters' }]))
+      if (!e.applicationsOpen) return send(err(409, 'APPLICATIONS_CLOSED', 'Applications for this event are closed.'))
+      if (e.capacityBooths != null && boothCountOf(e) >= e.capacityBooths) return send(err(409, 'CAPACITY_REACHED', 'Every booth at this event has been taken.'))
+      if (applications.some((a) => a.userId === user.id && a.eventId === e.id && (a.status === 'pending' || a.status === 'accepted')))
+        return send(err(409, 'ALREADY_APPLIED', 'You already have an open application for this event.'))
+      const a = { id: 'app_' + (++applicationSeq), userId: user.id, eventId: e.id, shopId: body?.shopId ?? null, sellsDescription: sells,
+        status: 'pending', statusReason: null, boothCode: null, createdAt: new Date().toISOString(), decidedAt: null }
+      applications.push(a)
+      return send(ok(myApplicationDto(a)))
+    }
+    const esm = path.match(/^\/api\/events\/([^/]+)$/)
+    if (esm && req.method === 'GET') {
+      const e = eventOf(decodeURIComponent(esm[1]))
+      if (!e) return send(err(404, 'NOT_FOUND', 'Event not found'))
+      return send(ok({ event: withCount(e), tenants: EVENT_TENANTS[e.id] || [] }))
+    }
 
     // ---- Buyer orders ----
     if (key === 'GET /api/orders') return send(ok(BUYER_ORDERS.filter((o) => o.buyerId === user.id).map(stripKey)))
@@ -465,6 +548,14 @@ export function startFixtureApi({ port = 4000 } = {}) {
     close: () => Promise.all(servers.map((s) => new Promise((r) => { s.closeAllConnections?.(); s.close(r) }))),
     reset: (s) => { reset(s); role = null; access.clear(); refresh.clear(); requests.length = 0; for (const k in stats) stats[k] = 0 },
     setRole: (r) => { role = r || null },
+    /** Event Bazaar: the organizer's decision, which only they can make over HTTP. */
+    decideApplication: (id, status, { boothCode = null, reason = null } = {}) => {
+      const a = applications.find((x) => x.id === id); if (!a) return null
+      a.status = status; a.boothCode = boothCode; a.statusReason = reason; a.decidedAt = new Date().toISOString()
+      if (status === 'accepted') eventBoothCounts[a.eventId] = (eventBoothCounts[a.eventId] || 0) + 1
+      return a
+    },
+    applications: () => applications.map((a) => ({ ...a })),
     /** The next request matching method + path prefix fails with this error; apply=true lets it take effect first. */
     failNext: (method, pathPrefix, status, code, message, apply = false) => failNext.push({ method, path: pathPrefix, status, code, message, apply }),
     sell: (id) => { const list = sellerList(); sellerEdits = list.map((x) => (x.id === id ? { ...x, stock: Math.max(0, (x.stock ?? 1) - 1) } : x)); bump(id); return sellerEdits.find((x) => x.id === id) },

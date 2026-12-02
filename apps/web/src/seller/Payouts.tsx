@@ -33,7 +33,7 @@ export function SellerPayouts() {
     {params.get('return') === '1' && <div role="status" className="rounded-xl bg-vb-wash px-4 py-3 text-sm text-[#114BAB]">Welcome back from Stripe. It can take a few minutes for Stripe to confirm your details; refresh this page to see the latest status.</div>}
     {params.get('refresh') === '1' && <div role="status" className="rounded-xl bg-warn-wash px-4 py-3 text-sm text-warn">Your Stripe setup link expired. Choose “Continue setup” to get a new one.</div>}
     {error && <FormAlert error={error} />}
-    <Async resource={res}>{(p) => <PayoutsView p={p} busy={busy} onConnect={connect} />}</Async>
+    <Async resource={res} skeleton="list">{(p) => <PayoutsView p={p} busy={busy} onConnect={connect} />}</Async>
   </div>
 }
 

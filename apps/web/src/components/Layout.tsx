@@ -24,7 +24,7 @@ const workspaceLink = (user: SessionUser | null) =>
 const isCurrent = (pathname: string, path: string) => (path === '/' ? pathname === '/' : pathname === path || pathname.startsWith(path + '/'))
 
 export function Brand() {
-  return <a className="vb-brand min-h-11" href={href('/')} aria-label="VoxBazaar home"><img src="/images/voxbazaar-logo.png" alt="VoxBazaar — Voxlumedia" width={1296} height={265} className="block h-auto w-[148px] min-[375px]:w-[176px] md:w-[224px]" /></a>
+  return <a className="vb-brand min-h-11" href={href('/')} aria-label="VoxBazaar home"><img src="/images/voxbazaar-logo.svg" alt="VoxBazaar by Voxlumedia" width={1296} height={265} fetchPriority="high" className="block h-auto w-[148px] min-[375px]:w-[176px] md:w-[224px]" /></a>
 }
 
 function CountBadge({ value }: { value: number }) {

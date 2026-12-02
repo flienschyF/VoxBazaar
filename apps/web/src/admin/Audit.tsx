@@ -60,7 +60,7 @@ function AuditPage() {
   const reset = (fn: (v: string) => void) => (v: string) => { fn(v); setLimit(PAGE) }
   return <div className="flex flex-col gap-5">
     <PageHeader overline="Marketplace Admin" title="Audit log" description="A read-only record of sensitive actions: approvals, moderation, refunds, payouts, settings and staff access. Entries can’t be edited or deleted." />
-    <Async resource={res}>{(raw) => {
+    <Async resource={res} skeleton="list">{(raw) => {
       const list = raw.map((a) => ({ ...a, ...describe(a.action) }))
       const days = RANGES.find(([k]) => k === range)![2]
       const since = days ? Date.now() - days * 864e5 : 0

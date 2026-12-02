@@ -8,7 +8,7 @@ import { ArrowRight, ExternalLink, Flag, MessageSquareText, Package, Store } fro
 import { can } from '@voxbazaar/shared'
 import { api } from '../api'
 import { useResource, fieldErrors, type Resource } from '../lib/useResource'
-import { Async, FormAlert, statusLabel } from '../components/ui'
+import { Async, FormAlert, Skeleton, statusLabel } from '../components/ui'
 import { Media } from '../components/Cards'
 import { Stars } from '../components/Reviews'
 import { useSession } from '../state/session'
@@ -56,7 +56,7 @@ function ReportList({ res }: { res: Resource<any[]> }) {
   const [notice, announce] = useAnnounce()
   return <>
     {notice}
-    <Async resource={res}>{(list) => {
+    <Async resource={res} skeleton="list">{(list) => {
       const counts = Object.fromEntries(STATUS_TABS.map(([k]) => [k, k === 'all' ? list.length : list.filter((r) => r.status === k).length]))
       const needle = q.trim().toLowerCase()
       const shown = list.filter((r) => tab === 'all' || r.status === tab).filter((r) => !type || r.targetType === type)
@@ -131,7 +131,7 @@ function ReportPanel({ report: r, listing, shop, review, canListings, contextLoa
 
       <section aria-labelledby="rp-target">
         <h3 id="rp-target" className="m-0 mb-2 font-sans text-[13px] font-bold uppercase tracking-[.08em] text-muted">Reported {T.label.toLowerCase()}</h3>
-        {contextLoading && <p className="m-0 text-muted">Loading…</p>}
+        {contextLoading && <Skeleton variant="list" count={2} plain />}
         {r.targetType === 'product' && (listing ? <div className="rounded-xl border border-line p-3">
           <div className="flex gap-3"><Media className="size-16 shrink-0 overflow-hidden rounded-lg bg-photo" src={listing.images?.[0]} alt="" />
             <div className="min-w-0"><b className="block text-ink">{listing.title}</b><small className="block text-xs text-muted">{listing.shop?.name} · {formatCents(listing.salePriceCents ?? listing.priceCents)}</small>
@@ -210,7 +210,7 @@ function ReviewList() {
   const [notice, announce] = useAnnounce()
   return <>
     {notice}
-    <Async resource={res}>{(list) => {
+    <Async resource={res} skeleton="list">{(list) => {
       const counts = Object.fromEntries(REVIEW_TABS.map(([k]) => [k, k === 'all' ? list.length : list.filter((r) => r.status === k).length]))
       const needle = q.trim().toLowerCase()
       const shown = list.filter((r) => tab === 'all' || r.status === tab).filter((r) => !needle || [r.authorName, r.productTitle, r.body].join(' ').toLowerCase().includes(needle))

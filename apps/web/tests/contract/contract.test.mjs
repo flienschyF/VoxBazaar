@@ -14,7 +14,8 @@ const authSessions = JSON.parse(readFileSync(new URL('./auth-sessions.additive.j
 const SRC = fileURLToPath(new URL('../../src/', import.meta.url))
 const source = (p) => readFileSync(join(SRC, p), 'utf8')
 const staffMfa = JSON.parse(readFileSync(new URL('./staff-mfa.additive.json', import.meta.url), 'utf8'))
-const routeMatchers = [...backendRoutes.routes, ...checkoutSafety.routes, ...staffMfa.routes].map((r) => { const [method, path] = r.split(' '); return { route: r, method, re: new RegExp('^' + path.replace(/:[^/]+/g, '[^/]+') + '$') } })
+const eventBazaar = JSON.parse(readFileSync(new URL('./event-bazaar.additive.json', import.meta.url), 'utf8'))
+const routeMatchers = [...backendRoutes.routes, ...checkoutSafety.routes, ...staffMfa.routes, ...eventBazaar.routes].map((r) => { const [method, path] = r.split(' '); return { route: r, method, re: new RegExp('^' + path.replace(/:[^/]+/g, '[^/]+') + '$') } })
 const matchRoute = (method, path) => routeMatchers.find((r) => r.method === method && r.re.test(path))
 
 /** Every API call the web client makes: http.<verb>('path' + id) or `template/${id}`, plus the client's own refresh. */
@@ -57,7 +58,7 @@ describe('error codes handled by the web (contract)', () => {
   for (const c of ['PAYMENTS_NOT_CONFIGURED', 'PAYMENT_SAFETY_DISABLED']) if (source('lib/apiErrors.ts').includes(`${c}:`)) handled.add(c)
 
   test('every error code the web reacts to is one the backend can return', () => {
-    const unknown = [...handled].filter((c) => !backendRoutes.errorCodes[c] && !checkoutSafety.errorCodes[c] && !authSessions.errorCodes[c] && !authSessions.clientOnlyCodes.includes(c) && !backendDtos.clientOnlyCodes.includes(c) && !checkoutSafety.clientOnlyCodes.includes(c))
+    const unknown = [...handled].filter((c) => !backendRoutes.errorCodes[c] && !checkoutSafety.errorCodes[c] && !authSessions.errorCodes[c] && !eventBazaar.errorCodes[c] && !authSessions.clientOnlyCodes.includes(c) && !backendDtos.clientOnlyCodes.includes(c) && !checkoutSafety.clientOnlyCodes.includes(c))
     assert.deepEqual(unknown, [])
     assert.ok(handled.has('PRODUCT_CHANGED') && handled.has('REFUND_REQUIRES_RECONCILIATION'), 'scan found the known handlers')
   })

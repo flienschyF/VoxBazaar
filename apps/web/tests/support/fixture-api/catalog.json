@@ -173,7 +173,7 @@
    "state": "VA",
    "brandColor": "#2E6E6A",
    "logo": "/images/shops/logo-potomac-glassworks.svg",
-   "cover": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E",
+   "cover": "",
    "shipping": {
     "flatRateCents": 800,
     "freeOverCents": 8000,
@@ -204,7 +204,7 @@
    "state": "PA",
    "brandColor": "#9A6B1F",
    "logo": "/images/shops/logo-steel-city-metalworks.svg",
-   "cover": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E",
+   "cover": "",
    "shipping": {
     "flatRateCents": 550,
     "freeOverCents": 6000,
@@ -235,7 +235,7 @@
    "state": "TX",
    "brandColor": "#7E4426",
    "logo": "/images/shops/logo-lone-star-leather.svg",
-   "cover": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E",
+   "cover": "",
    "shipping": {
     "flatRateCents": 500,
     "freeOverCents": 5000,
@@ -270,7 +270,7 @@
    "category": "kitchen-dining",
    "priceCents": 2800,
    "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
+    "/images/products/tenmoku-glazed-tea-bowl.webp"
    ],
    "description": "A wheel-thrown stoneware bowl with a deep, expressive tenmoku glaze. Sized for tea, rice or a small salad."
   },
@@ -305,9 +305,7 @@
    "title": "Speckled Stoneware Mug, 14 oz",
    "category": "kitchen-dining",
    "priceCents": 3400,
-   "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
-   ],
+   "images": [],
    "description": "An everyday mug with a comfortable handle and a speckled glaze. Dishwasher and microwave safe."
   },
   {
@@ -328,9 +326,7 @@
    "title": "Matte Ceramic Bud Vase",
    "category": "home-living",
    "priceCents": 4100,
-   "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
-   ],
+   "images": [],
    "description": "A small unglazed-exterior vase for a single stem or dried flowers. Watertight glazed interior."
   },
   {
@@ -352,7 +348,7 @@
    "category": "kitchen-dining",
    "priceCents": 3600,
    "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
+    "/images/products/terracotta-fermentation-crock.webp"
    ],
    "description": "A lidded crock for pickles, kraut and kimchi, thrown by hand and glazed inside."
   },
@@ -375,7 +371,7 @@
    "category": "home-living",
    "priceCents": 2100,
    "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
+    "/images/products/ceramic-trinket-dish.webp"
    ],
    "description": "A shallow dish for rings, keys or incense."
   },
@@ -397,9 +393,7 @@
    "title": "Celadon Porcelain Creamer",
    "category": "kitchen-dining",
    "priceCents": 3400,
-   "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
-   ],
+   "images": [],
    "description": "A small pouring jug with a clean drip-free spout and a soft celadon glaze."
   },
   {
@@ -421,7 +415,7 @@
    "category": "kitchen-dining",
    "priceCents": 4200,
    "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
+    "/images/products/walnut-serving-bowl.webp"
    ],
    "description": "Carved from a single piece of black walnut and finished by hand to bring out the grain."
   },
@@ -449,9 +443,7 @@
    "title": "Engraved Maple Serving Tray",
    "category": "kitchen-dining",
    "priceCents": 4500,
-   "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
-   ],
+   "images": [],
    "description": "A hard maple tray with carved handles. Add a name, date or short line and we will engrave it before it ships.",
    "processingDays": [
     5,
@@ -490,7 +482,7 @@
    "category": "home-living",
    "priceCents": 6800,
    "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
+    "/images/products/hand-planed-walnut-stand.webp"
    ],
    "description": "A low stand for plants, books or a cake. Made to order in two sizes.",
    "processingDays": [
@@ -516,9 +508,7 @@
    "title": "Cherry Wood Cooking Spoon Set",
    "category": "kitchen-dining",
    "priceCents": 3100,
-   "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
-   ],
+   "images": [],
    "description": "A set of three carved spoons for stirring, tasting and serving."
   },
   {
@@ -540,9 +530,7 @@
    "title": "Reclaimed Barn Wood Bookends",
    "category": "home-living",
    "priceCents": 4400,
-   "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
-   ],
+   "images": [],
    "description": "A heavy pair of bookends made from reclaimed Vermont barn boards."
   },
   {
@@ -576,7 +564,7 @@
    "category": "home-living",
    "priceCents": 5400,
    "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
+    "/images/products/indigo-table-runner.webp"
    ],
    "description": "Handwoven cotton runner dyed in natural indigo with a softly irregular pattern."
   },
@@ -599,7 +587,7 @@
    "category": "jewelry-accessories",
    "priceCents": 3900,
    "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
+    "/images/products/dip-dyed-linen-scarf.webp"
    ],
    "description": "A lightweight linen scarf, dip-dyed by hand."
   },
@@ -623,7 +611,7 @@
    "category": "home-living",
    "priceCents": 8800,
    "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
+    "/images/products/handwoven-throw.webp"
    ],
    "description": "A soft throw woven to order on a floor loom.",
    "processingDays": [
@@ -649,9 +637,7 @@
    "title": "Natural Linen Zipper Pouch",
    "category": "jewelry-accessories",
    "priceCents": 2200,
-   "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
-   ],
+   "images": [],
    "description": "A lined pouch for toiletries, pens or small tools."
   },
   {
@@ -672,9 +658,7 @@
    "title": "Handwoven Cushion Cover",
    "category": "home-living",
    "priceCents": 5900,
-   "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
-   ],
+   "images": [],
    "description": "An 18 × 18 in cover with a hidden zipper. Insert not included."
   },
   {
@@ -695,9 +679,7 @@
    "title": "Handwoven Serving Tray",
    "category": "kitchen-dining",
    "priceCents": 3400,
-   "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
-   ],
+   "images": [],
    "description": "A sturdy woven tray with a reinforced rim."
   },
   {
@@ -730,9 +712,7 @@
    "title": "Woven Market Tote",
    "category": "jewelry-accessories",
    "priceCents": 4600,
-   "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
-   ],
+   "images": [],
    "description": "A roomy market tote with leather handles."
   },
   {
@@ -753,9 +733,7 @@
    "title": "Woven Planter Cover",
    "category": "home-living",
    "priceCents": 2900,
-   "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
-   ],
+   "images": [],
    "description": "Fits a 6 in pot. A plastic liner is included."
   },
   {
@@ -776,9 +754,7 @@
    "title": "Set of Four Woven Coasters",
    "category": "kitchen-dining",
    "priceCents": 1800,
-   "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
-   ],
+   "images": [],
    "description": "Four round coasters, woven tight so they sit flat."
   },
   {
@@ -800,7 +776,7 @@
    "category": "home-living",
    "priceCents": 5700,
    "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
+    "/images/products/natural-fiber-storage-basket.webp"
    ],
    "description": "A lidded basket for blankets, toys or laundry."
   },
@@ -822,9 +798,7 @@
    "title": "Indigo Cotton Napkin Pair",
    "category": "kitchen-dining",
    "priceCents": 2600,
-   "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
-   ],
+   "images": [],
    "description": "Two resist-dyed cotton napkins. They soften with every wash."
   },
   {
@@ -845,9 +819,7 @@
    "title": "Resist-dyed Cotton Scarf",
    "category": "jewelry-accessories",
    "priceCents": 4800,
-   "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
-   ],
+   "images": [],
    "description": "A long cotton scarf, resist-dyed by hand."
   },
   {
@@ -868,9 +840,7 @@
    "title": "Hand-blown Glass Candle Holder",
    "category": "home-living",
    "priceCents": 3800,
-   "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
-   ],
+   "images": [],
    "description": "Holds a standard taper. Each piece varies slightly in shape."
   },
   {
@@ -904,7 +874,7 @@
    "category": "kitchen-dining",
    "priceCents": 2700,
    "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
+    "/images/products/ribbed-glass-tumbler.webp"
    ],
    "description": "A ribbed tumbler that is easy to hold. Hand wash only."
   },
@@ -927,7 +897,7 @@
    "category": "kitchen-dining",
    "priceCents": 3700,
    "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
+    "/images/products/hammered-brass-pour-over-stand.webp"
    ],
    "description": "A stand for most pour-over drippers, hammered by hand."
   },
@@ -949,9 +919,7 @@
    "title": "Hammered Brass Vessel",
    "category": "art-decor",
    "priceCents": 3200,
-   "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
-   ],
+   "images": [],
    "description": "A small sculptural vessel for dried stems or the shelf."
   },
   {
@@ -972,9 +940,7 @@
    "title": "Small Hammered Brass Earrings",
    "category": "jewelry-accessories",
    "priceCents": 2500,
-   "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
-   ],
+   "images": [],
    "description": "Lightweight drops on hypoallergenic hooks."
   },
   {
@@ -1013,9 +979,7 @@
    "title": "Hand-stitched Leather Cardholder",
    "category": "jewelry-accessories",
    "priceCents": 4900,
-   "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
-   ],
+   "images": [],
    "description": "Holds six cards and folded bills. Add a monogram for a personal gift."
   },
   {
@@ -1041,9 +1005,7 @@
    "title": "Leather Key Fob",
    "category": "jewelry-accessories",
    "priceCents": 1600,
-   "images": [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
-   ],
+   "images": [],
    "description": "A simple key fob with a solid brass ring."
   }
  ],
@@ -1051,22 +1013,22 @@
   {
    "slug": "home-living",
    "name": "Home & Living",
-   "image": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
+   "image": "/images/categories/home-living.webp"
   },
   {
    "slug": "kitchen-dining",
    "name": "Kitchen & Dining",
-   "image": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
+   "image": "/images/categories/kitchen-dining.webp"
   },
   {
    "slug": "jewelry-accessories",
    "name": "Jewelry & Accessories",
-   "image": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
+   "image": ""
   },
   {
    "slug": "art-decor",
    "name": "Art & Decor",
-   "image": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%204%203%22%3E%3Crect%20width%3D%224%22%20height%3D%223%22%20fill%3D%22%23E6EBF2%22%2F%3E%3C%2Fsvg%3E"
+   "image": "/images/categories/art-decor.webp"
   }
  ],
  "US_STATES": {

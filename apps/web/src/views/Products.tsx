@@ -5,7 +5,7 @@ import { US_STATES } from '@voxbazaar/shared'
 import { api } from '../api'
 import { useResource } from '../lib/useResource'
 import { ProductCard, ProductGrid } from '../components/Cards'
-import { EmptyState, ErrorState, FieldError } from '../components/ui'
+import { EmptyState, ErrorState, Skeleton, FieldError } from '../components/ui'
 import { href, navigate, withQuery } from '../lib/router'
 import { centsToInput, parseDollars, priceLabel, readCents } from '../lib/priceFilter'
 
@@ -180,7 +180,7 @@ export function Products({ params }: { params: URLSearchParams }) {
 
         <div className="mt-5">
           {result.loading && !result.data
-            ? <ProductGrid className="lg:grid-cols-3 xl:grid-cols-4">{Array.from({ length: 8 }, (_, i) => <li key={i} aria-hidden="true"><div className="aspect-square animate-pulse rounded-xl bg-[#E6E8EC] motion-reduce:animate-none" /><div className="mt-3 h-3 w-4/5 rounded bg-[#E6E8EC]" /><div className="mt-2 h-3 w-1/3 rounded bg-[#E6E8EC]" /></li>)}</ProductGrid>
+            ? <Skeleton variant="grid" count={8} className="lg:grid-cols-3 xl:grid-cols-4" label="Loading products…" />
             : result.error ? <ErrorState error={result.error} onRetry={result.reload} />
             : result.data!.items.length
               ? <ProductGrid className={'lg:grid-cols-3 xl:grid-cols-4 ' + (result.loading ? 'opacity-60' : '')}>{result.data!.items.map((p, i) => <li key={p.id}><ProductCard product={p} eager={i < 4} /></li>)}</ProductGrid>

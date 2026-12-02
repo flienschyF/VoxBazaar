@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { MapPin, PenLine, Settings2, Truck } from 'lucide-react'
 import { api } from '../api'
 import { useResource, fieldErrors } from '../lib/useResource'
-import { Async, FormAlert, statusLabel } from '../components/ui'
+import { Async, EMPTY_CTA, EmptyState, FormAlert, statusLabel } from '../components/ui'
 import { SELLER_ORDER_ERRORS, explainError } from '../lib/apiErrors'
 import { Media } from '../components/Cards'
 import { addBusinessDays, formatCents, formatDate, processingLabel } from '../lib/format'
@@ -35,7 +35,7 @@ export function SellerOrders() {
   return <div className="flex flex-col gap-5">
     <PageHeader title="Orders" description="Your part of each buyer’s order. Ship it or hand it over, add tracking, and keep the buyer updated."
       actions={<a href={href('/studio/shipping')} className="vbx-btn-outline min-h-12"><Settings2 size={16} aria-hidden="true" /> Shipping settings</a>} />
-    <Async resource={res}>{(list) => {
+    <Async resource={res} skeleton="list">{(list) => {
       const counts = Object.fromEntries(FILTERS.map(([k, , t]) => [k, list.filter(t).length]))
       const shown = list.filter(FILTERS.find(([k]) => k === filter)![2])
       return <>
@@ -45,11 +45,9 @@ export function SellerOrders() {
         <p role="status" className={'m-0 rounded-xl bg-success-wash px-4 py-3 text-sm font-semibold text-success ' + (notice ? '' : 'sr-only')}>{notice}</p>
         {shown.length
           ? <div className="flex flex-col gap-4">{shown.map((o) => <OrderCard key={o.id} order={o} onSettled={(label) => { res.reload(); setNotice(label) }} onChange={(u, label) => { res.setData((l) => (l || []).map((x) => (x.id === u.id ? { ...x, ...u } : x))); setNotice(label) }} />)}</div>
-          : <Panel><div className="py-8 text-center">
-            <Truck size={26} aria-hidden="true" className="mx-auto text-vb-blue" />
-            <p className="m-0 mt-2 font-semibold text-ink">{filter === 'open' ? 'Nothing to fulfill right now' : 'No orders here yet'}</p>
-            <p className="m-0 mt-1 text-sm text-muted">{list.length ? 'Try another filter.' : 'New orders appear here as soon as a buyer pays.'}</p>
-          </div></Panel>}
+          : <Panel>{list.length
+            ? <EmptyState compact icon={Truck} title={filter === 'open' ? 'Nothing to fulfill right now' : 'No orders here yet'} body="Try another filter." />
+            : <EmptyState compact icon={Truck} title="No orders yet" body="New orders appear here as soon as a buyer pays. Add more products or share Your Booth to get your first sale." cta={EMPTY_CTA.dashboardProducts} />}</Panel>}
       </>
     }}</Async>
   </div>

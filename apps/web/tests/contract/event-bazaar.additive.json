@@ -1,0 +1,82 @@
+{
+  "description": "Event Bazaar routes and error codes (apps/api/src/routes/events.ts, lib/events.ts), extracted from the committed PR #118 head",
+  "ref": "4abe129",
+  "routes": [
+    "GET /api/events",
+    "GET /api/events/my-applications",
+    "PATCH /api/events/my-applications/:id",
+    "GET /api/events/:slug",
+    "POST /api/events/:slug/applications",
+    "GET /api/organizer/events",
+    "POST /api/organizer/events",
+    "PUT /api/organizer/events/:id",
+    "PATCH /api/organizer/events/:id",
+    "GET /api/organizer/events/:id/applications",
+    "PATCH /api/organizer/events/:id/applications/:applicationId",
+    "GET /api/organizer/events/:id/booths",
+    "POST /api/organizer/events/:id/booths",
+    "PATCH /api/organizer/events/:id/booths/:boothId"
+  ],
+  "errorCodes": {
+    "ALREADY_APPLIED": [
+      409
+    ],
+    "APPLICATION_CLOSED": [
+      409
+    ],
+    "APPLICATION_LIMIT": [
+      409
+    ],
+    "APPLICATION_LOCKED": [
+      409
+    ],
+    "APPLICATIONS_CLOSED": [
+      409
+    ],
+    "BOOTH_RELEASED": [
+      409
+    ],
+    "BOOTH_TAKEN": [
+      409
+    ],
+    "CAPACITY_REACHED": [
+      409
+    ],
+    "EVENT_NOT_EDITABLE": [
+      409
+    ],
+    "EVENT_NOT_ENDED": [
+      409
+    ],
+    "EVENT_NOT_PUBLISHED": [
+      409
+    ],
+    "FORBIDDEN": [
+      403
+    ],
+    "INVALID_BOOTH": [
+      409
+    ],
+    "INVALID_TRANSITION": [
+      409
+    ],
+    "NOT_FOUND": [
+      404
+    ],
+    "PUBLIC_VENUE_CONFIRMATION_REQUIRED": [
+      422
+    ],
+    "REASON_REQUIRED": [
+      422
+    ],
+    "SLUG_LOCKED": [
+      409
+    ],
+    "SLUG_TAKEN": [
+      409
+    ],
+    "VALIDATION_ERROR": [
+      422
+    ]
+  }
+}

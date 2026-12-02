@@ -6,7 +6,7 @@ import { ArrowRight, ChevronRight, ClipboardCheck, DollarSign, Flag, Package, St
 import { can, STAFF_ROLE_LABEL } from '@voxbazaar/shared'
 import { api } from '../api'
 import { useResource } from '../lib/useResource'
-import { Async, ErrorState } from '../components/ui'
+import { Async, ErrorState, Skeleton } from '../components/ui'
 import { useSession } from '../state/session'
 import { formatCents, formatDate } from '../lib/format'
 import { href } from '../lib/router'
@@ -44,7 +44,7 @@ export function AdminOverview() {
   const role = user?.staffRole ? (STAFF_ROLE_LABEL as Record<string, string>)[user.staffRole] : 'Staff'
 
   return <div className="flex flex-col gap-5 md:gap-6">
-    <Async resource={stats}>{(s) => {
+    <Async resource={stats} skeleton="list">{(s) => {
       const queue = [
         perms.sellers && { n: s.pendingSellers, icon: UserRoundCheck, text: `${s.pendingSellers} seller ${s.pendingSellers === 1 ? 'application' : 'applications'} awaiting review`, sub: 'Check verification details, then approve or reject', to: '/admin/sellers?status=pending' },
         perms.reports && { n: s.openReports, icon: Flag, text: `${s.openReports} open ${s.openReports === 1 ? 'report' : 'reports'}`, sub: 'Listings and shops flagged by buyers', to: '/admin/reports' },
@@ -82,7 +82,7 @@ export function AdminOverview() {
 
           <div className="flex min-w-0 flex-col gap-5 lg:gap-6">
             {perms.sellers && <Panel title="Sellers & verification" action={<a href={href('/admin/sellers')} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-vb-link no-underline hover:underline">Manage <ArrowRight size={15} aria-hidden="true" /></a>}>
-              {sellers.error ? <ErrorState error={sellers.error} onRetry={sellers.reload} /> : !sellers.data ? <p className="m-0 text-sm text-muted">Loading…</p> : <div className="grid gap-5">
+              {sellers.error ? <ErrorState error={sellers.error} onRetry={sellers.reload} /> : !sellers.data ? <Skeleton variant="list" count={3} plain /> : <div className="grid gap-5">
                 <Breakdown label="Shops by status" parts={[
                   { key: 'approved', label: 'Approved', n: sellers.data.filter((x) => x.status === 'approved').length, color: '#0F7A4A', to: '/admin/sellers?status=approved' },
                   { key: 'pending', label: 'Awaiting review', n: sellers.data.filter((x) => x.status === 'pending').length, color: '#C98A12', to: '/admin/sellers?status=pending' },
@@ -99,7 +99,7 @@ export function AdminOverview() {
             </Panel>}
 
             {perms.products && <Panel title="Catalog & moderation" action={<a href={href('/admin/products')} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-vb-link no-underline hover:underline">Review <ArrowRight size={15} aria-hidden="true" /></a>}>
-              {listings.error ? <ErrorState error={listings.error} onRetry={listings.reload} /> : !listings.data ? <p className="m-0 text-sm text-muted">Loading…</p> :
+              {listings.error ? <ErrorState error={listings.error} onRetry={listings.reload} /> : !listings.data ? <Skeleton variant="list" count={3} plain /> :
                 <Breakdown label="Listings by status" parts={[
                   { key: 'published', label: 'Published', n: listings.data.filter((x) => x.status === 'published').length, color: '#0F7A4A', to: '/admin/products?status=published' },
                   { key: 'removed', label: 'Removed', n: listings.data.filter((x) => x.status === 'removed').length, color: '#B42335', to: '/admin/products?status=removed' },

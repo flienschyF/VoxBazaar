@@ -4,7 +4,7 @@ import { AlertCircle, ArrowRight, MapPin, Minus, Plus, ShoppingBag, Trash2, Truc
 import { api } from '../api'
 import { Media } from '../components/Cards'
 import { PageIntro } from '../components/Layout'
-import { EmptyState, ErrorState, LoadingBlock } from '../components/ui'
+import { EMPTY_CTA, EmptyState, ErrorState, LoadingBlock } from '../components/ui'
 import { useCart } from '../state/cart'
 import { formatCents, processingLabel } from '../lib/format'
 import { href } from '../lib/router'
@@ -27,13 +27,18 @@ export function useQuote(destination: { state?: string; zip?: string } = {}) {
   return state
 }
 
+/** Shown by the bag and by checkout when there is nothing in the bag. */
+export function EmptyBag() {
+  return <EmptyState icon={ShoppingBag} title="Your bag is empty" body="Discover handmade goods from independent makers." cta={EMPTY_CTA.shopAll} />
+}
+
 export function CartPage() {
   const cart = useCart()
   const { quote, error, loading } = useQuote()
-  if (!cart.ready) return <div className="vb-container vb-page"><LoadingBlock label="Loading your bag…" /></div>
+  if (!cart.ready) return <div className="vb-container vb-page min-h-screen"><LoadingBlock label="Loading your bag…" /></div>
   if (!cart.items.length) return <div className="vb-container vb-page vb-commerce-page"><PageIntro title="Your bag" />
-    <EmptyState icon={ShoppingBag} title="Your bag is empty" body="Discover handmade goods from independent makers." action={<a className="vb-button" href={href('/products')}>Shop All <ArrowRight size={17} /></a>} /></div>
-  if (loading && !quote) return <div className="vb-container vb-page"><LoadingBlock label="Updating your bag…" /></div>
+    <EmptyBag /></div>
+  if (loading && !quote) return <div className="vb-container vb-page min-h-screen"><LoadingBlock label="Updating your bag…" /></div>
   if (error) return <div className="vb-container vb-page"><ErrorState error={error} onRetry={() => location.reload()} /></div>
 
   const problems: Record<string, string> = Object.fromEntries((quote?.errors || []).map((e: any) => [e.productId, e.message]))
@@ -43,10 +48,10 @@ export function CartPage() {
     {quote.errors.length > 0 && <div className="vb-form-error" role="alert"><AlertCircle size={17} /> Some items need your attention before checkout.</div>}
     <div className="vb-commerce-columns">
       <div className="vb-bag-groups">
-        {quote.shops.map((g: any) => <section className="vb-commerce-card vb-bag-group" key={g.shopId}>
+        {quote.shops.map((g: any, gi: number) => <section className="vb-commerce-card vb-bag-group" key={g.shopId}>
           <header className="vb-bag-shop"><a href={href('/shop/' + g.shop.slug)}><b>{g.shop.name}</b></a><span><MapPin size={13} /> {g.shop.city}, {g.shop.state} · Ready in {processingLabel(g.processingDays)}</span></header>
-          {g.items.map((l: any) => { const k = keyOf(l); return <div className="vb-commerce-cart-row" key={k}>
-            <Media src={l.image} alt="" />
+          {g.items.map((l: any, li: number) => { const k = keyOf(l); return <div className="vb-commerce-cart-row" key={k}>
+            <Media src={l.image} alt="" eager={gi === 0 && li < 3} />
             <div>
               <a href={href('/product/' + l.slug)}><strong>{l.title}</strong></a>
               <p>{[l.variant && `${l.variantName}: ${l.variant}`, l.personalization && `Personalization: “${l.personalization}”`, `${formatCents(l.unitCents)} each`].filter(Boolean).join(' · ')}</p>

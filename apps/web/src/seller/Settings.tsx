@@ -37,7 +37,7 @@ export function SellerSettings() {
         </Panel>
       </div>
 
-      <Async resource={res}>{(d) => <Panel title="Your shop">
+      <Async resource={res} skeleton="list">{(d) => <Panel title="Your shop">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-canvas px-3.5 py-3">
           <span className="min-w-0"><b className="block text-sm text-ink">{d.shop.name}</b><small className="block break-all text-xs text-muted">{config.siteUrl.replace(/^https?:\/\//, '')}/shop/{d.shop.slug}</small></span>
           <StatusPill status={d.shop.status} label={SHOP_STATUS[d.shop.status] || d.shop.status} />

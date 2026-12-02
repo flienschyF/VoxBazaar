@@ -36,7 +36,7 @@ export function SellerProducts() {
   return <div className="flex flex-col gap-5">
     <PageHeader title="Products" description="Listings, stock, variations and personalization. Buyers see published products in your booth and in Shop All."
       actions={<a className="vbx-btn" href={href('/studio/products/new')}><Plus size={17} aria-hidden="true" /> Add product</a>} />
-    <Async resource={res}>{(list) => {
+    <Async resource={res} skeleton="list">{(list) => {
       const counts = Object.fromEntries(VIEWS.map(([k, , t]) => [k, list.filter(t).length]))
       const views = VIEWS.filter(([k]) => k !== 'removed' || counts.removed > 0)
       const shown = list.filter(VIEWS.find(([k]) => k === view)![2]).filter((p) => !q || p.title.toLowerCase().includes(q.toLowerCase()))
@@ -67,9 +67,9 @@ export function SellerProducts() {
                 <th scope="col" className="py-2 pr-3 font-semibold">Product</th><th scope="col" className="py-2 pr-3 font-semibold">Price</th>
                 <th scope="col" className="py-2 pr-3 font-semibold">Inventory</th><th scope="col" className="py-2 pr-3 font-semibold">Status</th><th scope="col" className="py-2"><span className="sr-only">Actions</span></th>
               </tr></thead>
-              <tbody>{shown.map((p) => { const inv = inventoryOf(p); return <tr key={p.id} className="border-b border-line last:border-0">
+              <tbody>{shown.map((p, i) => { const inv = inventoryOf(p); return <tr key={p.id} className="border-b border-line last:border-0">
                 <td className="py-3 pr-3"><div className="flex items-center gap-3">
-                  <Media className="size-14 shrink-0 overflow-hidden rounded-lg bg-photo" src={p.images[0]} alt="" />
+                  <Media className="size-14 shrink-0 overflow-hidden rounded-lg bg-photo" src={p.images[0]} alt="" eager={i < 3} />
                   <span className="min-w-0"><a href={href('/studio/products/' + p.id)} className="inline-flex min-h-6 items-center font-semibold text-ink no-underline hover:text-vb-link hover:underline">{p.title}</a>
                     <small className="block text-xs text-muted">{[catName(p.category), p.variants && `${p.variants.options.length} ${p.variants.name.toLowerCase()} options`, p.personalization && 'Personalizable'].filter(Boolean).join(' · ')}</small>
                     {p.status === 'removed' && p.moderationReason && <small className="block text-xs text-danger">Removed: {p.moderationReason}</small>}</span>
@@ -87,9 +87,9 @@ export function SellerProducts() {
           </div>
           {/* Phones */}
           <ul className="m-0 mt-2 flex list-none flex-col gap-2 p-0 md:hidden">
-            {shown.map((p) => { const inv = inventoryOf(p); return <li key={p.id} className="rounded-xl border border-line p-3">
+            {shown.map((p, i) => { const inv = inventoryOf(p); return <li key={p.id} className="rounded-xl border border-line p-3">
               <div className="flex gap-3">
-                <Media className="size-16 shrink-0 overflow-hidden rounded-lg bg-photo" src={p.images[0]} alt="" />
+                <Media className="size-16 shrink-0 overflow-hidden rounded-lg bg-photo" src={p.images[0]} alt="" eager={i < 3} />
                 <div className="min-w-0 flex-1">
                   <a href={href('/studio/products/' + p.id)} className="inline-flex min-h-6 items-center font-semibold text-ink no-underline">{p.title}</a>
                   <p className="m-0 mt-0.5 text-sm tabular-nums text-ink">{formatCents(p.salePriceCents ?? p.priceCents)}{p.salePriceCents != null && <s className="ml-1.5 text-xs text-muted">{formatCents(p.priceCents)}</s>}</p>
@@ -138,7 +138,7 @@ const VERSION_CONFLICTS = ['PRODUCT_CHANGED', 'VERSION_MISSING']
 export function SellerProductEditor({ id }: { id?: string }) {
   const res = useResource<any>(() => (id ? api.seller.product(id) : Promise.resolve(null)), [id])
   // Keyed by version too, so loading the latest listing after a conflict starts the form from fresh values.
-  return <Async resource={res}>{(p) => <ProductForm key={(id || 'new') + ':' + (p?.updatedAt || '')} initial={p ? toForm(p) : emptyProduct} onReload={res.reload} />}</Async>
+  return <Async resource={res} skeleton="list">{(p) => <ProductForm key={(id || 'new') + ':' + (p?.updatedAt || '')} initial={p ? toForm(p) : emptyProduct} onReload={res.reload} />}</Async>
 }
 
 function ProductForm({ initial, onReload }: { initial: Form; onReload: () => void }) {

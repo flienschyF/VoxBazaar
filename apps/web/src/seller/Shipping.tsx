@@ -14,7 +14,7 @@ export function SellerShipping() {
   const res = useResource<any>(() => Promise.all([api.seller.shipping(), api.seller.shop()]).then(([shipping, shop]) => ({ shipping, shop })), [])
   return <div className="flex flex-col gap-5">
     <PageHeader title="Shipping & pickup" description="Rates are charged once per order from your shop, no matter what else the buyer has in their bag." />
-    <Async resource={res}>{(d) => <ShippingForm initial={d.shipping} shop={d.shop} />}</Async>
+    <Async resource={res} skeleton="list">{(d) => <ShippingForm initial={d.shipping} shop={d.shop} />}</Async>
   </div>
 }
 

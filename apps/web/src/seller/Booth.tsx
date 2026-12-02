@@ -23,7 +23,7 @@ const VISIBILITY: Record<string, { label: string; body: string }> = {
 
 export function SellerBooth() {
   const res = useResource<any>(() => api.seller.shop(), [])
-  return <Async resource={res}>{(shop) => <BoothForm shop={shop} />}</Async>
+  return <Async resource={res} skeleton="list">{(shop) => <BoothForm shop={shop} />}</Async>
 }
 
 function BoothForm({ shop }: { shop: any }) {
@@ -56,7 +56,7 @@ function BoothForm({ shop }: { shop: any }) {
   const imagePicker = (k: 'logo' | 'cover', label: string, shape: string) => <div className="flex flex-col gap-1.5">
     <span className="text-sm font-semibold text-ink">{label}</span>
     <div className="flex items-center gap-3">
-      <div className={'shrink-0 overflow-hidden border border-line bg-photo ' + shape}><Media src={f[k]} alt={`Current ${label.toLowerCase()}`} className="size-full" fallback={<span className="grid size-full place-items-center text-muted"><ImagePlus size={20} aria-hidden="true" /></span>} /></div>
+      <div className={'shrink-0 overflow-hidden border border-line bg-photo ' + shape}><Media src={f[k]} alt={`Current ${label.toLowerCase()}`} eager className="size-full" fallback={<span className="grid size-full place-items-center text-muted"><ImagePlus size={20} aria-hidden="true" /></span>} /></div>
       <label className="vbx-btn-outline cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-vb-blue"><Upload size={15} aria-hidden="true" /> {uploading === k ? 'Uploading…' : f[k] ? 'Replace' : 'Upload'}
         <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={!!uploading} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) upload(file, k) }} /></label>
     </div>

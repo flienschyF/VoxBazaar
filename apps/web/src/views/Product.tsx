@@ -16,8 +16,8 @@ import { Stars, ReviewList, VerifiedBadge } from '../components/Reviews'
 type MediaItem = { type: 'image' | 'video'; src: string }
 
 export function ProductPage({ slug, initial }: { slug: string; initial?: any }) {
-  const res = useResource<any>(() => (initial ? Promise.resolve(initial) : api.catalog.product(slug)), [slug])
-  return <div className="vb-shell pb-16 pt-4 md:pt-6"><Async resource={res} errorTitle="This item isn’t available">{(d: any) => <ProductView key={d.product.id} {...d} />}</Async></div>
+  const res = useResource<any>(() => api.catalog.product(slug), [slug], { initial })
+  return <div className="vb-shell pb-16 pt-4 md:pt-6"><Async resource={res} skeleton="detail" errorTitle="This item isn’t available">{(d: any) => <ProductView key={d.product.id} {...d} />}</Async></div>
 }
 
 /** Swipe gallery below `lg`; thumbnail rail + main image with zoom from `lg` up. */
@@ -53,7 +53,7 @@ function Gallery({ media, title }: { media: MediaItem[]; title: string }) {
     <div className={'hidden gap-3 lg:grid ' + (media.length > 1 ? 'grid-cols-[64px_minmax(0,1fr)]' : '')}>
       {media.length > 1 && <div className="flex flex-col gap-2">{media.map((m, i) => <button key={i} type="button" onClick={() => setIndex(i)} aria-label={`Show ${m.type} ${i + 1}`} aria-pressed={i === index}
         className={'btn-reset size-16 overflow-hidden rounded-lg border-2 bg-photo ' + (i === index ? 'border-ink' : 'border-transparent hover:border-outline')}>
-        {m.type === 'video' ? <span className="grid size-full place-items-center bg-ink text-[11px] font-bold text-white">Video</span> : <Media src={m.src} alt="" className="size-full" />}
+        {m.type === 'video' ? <span className="grid size-full place-items-center bg-ink text-[11px] font-bold text-white">Video</span> : <Media src={m.src} alt="" eager className="size-full" />}
       </button>)}</div>}
       <div className="relative aspect-square overflow-hidden rounded-2xl bg-photo">
         {slide(current || { type: 'image', src: '' }, index, true)}

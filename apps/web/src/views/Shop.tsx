@@ -6,7 +6,7 @@ import { api } from '../api'
 import { useResource } from '../lib/useResource'
 import { Media, ProductCard, ProductGrid, ShopCard } from '../components/Cards'
 import { Breadcrumbs, PageIntro } from '../components/Layout'
-import { Async, EmptyState, ErrorState, LoadingGrid } from '../components/ui'
+import { Async, EMPTY_CTA, EmptyState, ErrorState, LoadingGrid } from '../components/ui'
 import { AskMaker, ReportLink } from './Product'
 import { Stars, ReviewList, VerifiedBadge } from '../components/Reviews'
 import { formatCents, processingLabel } from '../lib/format'
@@ -28,7 +28,7 @@ export function readableAccent(hex: string | null | undefined) {
 const memberSince = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : null)
 
 export function ShopPage({ slug, initial }: { slug: string; initial?: any }) {
-  const res = useResource<any>(() => (initial ? Promise.resolve(initial) : api.catalog.shop(slug)), [slug])
+  const res = useResource<any>(() => api.catalog.shop(slug), [slug], { initial })
   return <Async resource={res} errorTitle="This shop isn’t available">{(d: any) => <ShopView key={d.shop.id} {...d} />}</Async>
 }
 
@@ -205,9 +205,16 @@ export function Makers({ params }: { params: URLSearchParams }) {
     <PageIntro eyebrow="Meet the Makers" title="Every maker has a story." description="Meet the people behind the products and discover the creativity behind every shop." />
     <div className="vb-results-line"><span>{res.data ? `${res.data.length} independent shops` : ' '}</span>
       <label>State <select value={state} onChange={(e) => navigate(withQuery('/makers', { state: e.target.value }), { replace: true })}><option value="">All states</option>{Object.entries(STATES).map(([c, n]) => <option key={c} value={c}>{n}</option>)}</select></label></div>
-    {res.loading ? <LoadingGrid count={6} /> : res.error ? <ErrorState error={res.error} onRetry={res.reload} /> : res.data?.length ? <div className="vb-booth-grid">{res.data.map((s) => <ShopCard key={s.id} shop={s} />)}</div>
+    {res.loading ? <LoadingGrid count={6} /> : res.error ? <ErrorState error={res.error} onRetry={res.reload} /> : res.data?.length ? <div className="vb-booth-grid">{res.data.map((s, i) => <ShopCard key={s.id} shop={s} eager={i < 3} />)}</div>
       : <EmptyState icon={Store} title="No makers here yet" body="Try another state, or open the first shop in this area." action={<a className="vb-button" href={href('/sell')}>Open Your Shop</a>} />}
   </div>
+}
+
+/** Shop Local Makers with no shops in the chosen state: sellers can open the first one, buyers can Shop All. */
+export function NoLocalMakers({ state, compact = false }: { state: string; compact?: boolean }) {
+  return <EmptyState compact={compact} icon={Store} title={`No makers in ${STATES[state] || state} yet`}
+    body="Make something yourself? Open the first shop here. Or Shop All handmade goods from makers in other states."
+    cta={EMPTY_CTA.openYourShop} secondary={EMPTY_CTA.shopAll} />
 }
 
 export function Local({ params }: { params: URLSearchParams }) {
@@ -221,8 +228,8 @@ export function Local({ params }: { params: URLSearchParams }) {
       </label>
     </PageIntro>
     <section className="vb-section"><h2 className="vb-subhead">Shops in {STATES[state]}</h2>
-      {shops.loading ? <LoadingGrid count={3} /> : shops.error ? <ErrorState error={shops.error} onRetry={shops.reload} /> : shops.data?.length ? <div className="vb-booth-grid">{shops.data.map((s) => <ShopCard key={s.id} shop={s} />)}</div>
-        : <EmptyState icon={Store} title={`No makers in ${STATES[state]} yet`} body="VoxBazaar is launching in Northern Virginia first, then expanding state by state." action={<a className="vb-button" href={href('/sell')}>Open the first shop here</a>} />}
+      {shops.loading ? <LoadingGrid count={3} /> : shops.error ? <ErrorState error={shops.error} onRetry={shops.reload} /> : shops.data?.length ? <div className="vb-booth-grid">{shops.data.map((s, i) => <ShopCard key={s.id} shop={s} eager={i < 3} />)}</div>
+        : <NoLocalMakers state={state} />}
     </section>
     {products.loading ? <LoadingGrid count={3} /> : products.error ? <ErrorState error={products.error} onRetry={products.reload} /> : (products.data?.items?.length ?? 0) > 0 && <section className="vb-section"><h2 className="vb-subhead">Made in {STATES[state]}</h2><div className="vb-product-grid">{products.data!.items.map((p) => <ProductCard key={p.id} product={p} />)}</div>
       <p><a className="vb-text-link" href={href('/products?state=' + state)}>See all items from {STATES[state]}</a></p></section>}

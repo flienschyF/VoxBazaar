@@ -47,6 +47,14 @@ export const httpApi = {
     threads: () => http.get('/api/messages/threads'),
     reply: (threadId, body) => http.post(`/api/messages/threads/${threadId}`, { body }),
   },
+  // Event Bazaar (docs/API_CONTRACT.md). v1 events are free: no field here is a money field.
+  events: {
+    list: (query) => http.list('/api/events', { query }).then((r) => ({ items: r.data, total: r.meta?.total ?? r.data.length })),
+    event: (slug) => http.get('/api/events/' + encodeURIComponent(slug)),
+    apply: (slug, body) => http.post(`/api/events/${encodeURIComponent(slug)}/applications`, body),
+    myApplications: () => http.get('/api/events/my-applications'),
+    withdrawApplication: (id) => http.patch('/api/events/my-applications/' + encodeURIComponent(id), { status: 'withdrawn' }),
+  },
   seller: {
     apply: (body) => http.post('/api/seller/applications', body),
     dashboard: () => http.get('/api/seller/dashboard'),

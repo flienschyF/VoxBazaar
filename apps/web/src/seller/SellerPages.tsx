@@ -24,7 +24,7 @@ import { US_STATES } from '@voxbazaar/shared'
 // ---------------- Verification (INFORM Consumers Act) ----------------
 export function SellerVerification() {
   const res = useResource(() => api.seller.verification(), [])
-  return <Async resource={res}>{(v: any) => <VerificationForm initial={v} />}</Async>
+  return <Async resource={res} skeleton="list">{(v: any) => <VerificationForm initial={v} />}</Async>
 }
 function VerificationForm({ initial }: { initial: any }) {
   const [v, setV] = useState<any>(initial)
@@ -77,7 +77,7 @@ export function SellerReviews() {
   return <>
     <DashTitle label="MY SHOP / REVIEWS" title="Reviews" description="Reviews come only from buyers who received their order. You can reply once, publicly." />
     {error && <FormAlert error={error} />}
-    <Async resource={res}>{(list: any[]) => list.length ? <div className="vb-admin-list">{list.map((r: any) => <article key={r.id} className="vb-dash-panel">
+    <Async resource={res} skeleton="list">{(list: any[]) => list.length ? <div className="vb-admin-list">{list.map((r: any) => <article key={r.id} className="vb-dash-panel">
       <div className="vb-review-head"><Stars value={r.rating} label={false} /><b>{r.authorName}</b><small>{formatDate(r.createdAt)} · {r.productTitle}</small></div>
       {r.body && <p className="vb-dash-body-copy">{r.body}</p>}
       {r.reply ? <div className="vb-review-reply"><b>Your reply</b><p>{r.reply}</p></div>

@@ -7,7 +7,7 @@ import { ArrowRight, Plus, X } from 'lucide-react'
 import { can } from '@voxbazaar/shared'
 import { api } from '../api'
 import { useResource, fieldErrors } from '../lib/useResource'
-import { Async, FormAlert } from '../components/ui'
+import { Async, FormAlert, Skeleton } from '../components/ui'
 import { Media } from '../components/Cards'
 import { useSession } from '../state/session'
 import { formatCents } from '../lib/format'
@@ -29,7 +29,7 @@ function SettingsPage() {
   return <div className="flex flex-col gap-5">
     <PageHeader overline="Marketplace Admin" title="Marketplace settings" description="Fees, the Founding Makers program and what the home page features. Changes apply as soon as you save." />
     {notice}
-    <Async resource={res}>{(st) => <SettingsForm key={JSON.stringify(st)} initial={st} onSaved={(next) => { res.setData(next); announce('Settings saved.') }} />}</Async>
+    <Async resource={res} skeleton="list">{(st) => <SettingsForm key={JSON.stringify(st)} initial={st} onSaved={(next) => { res.setData(next); announce('Settings saved.') }} />}</Async>
   </div>
 }
 
@@ -150,6 +150,6 @@ function FeaturedShops({ ids, canList }: { ids: string[]; canList: boolean }) {
     <p className="m-0 text-sm text-muted">{ids.length ? `A fixed list of ${ids.length} ${ids.length === 1 ? 'shop' : 'shops'} is set for the home page and takes priority over the shops marked Featured.` : 'The home page shows approved shops marked Featured, along with Founding Makers, up to 6. Use “Feature on home” on a shop in Sellers & verification.'}</p>
     {canList && (res.data ? featured.length > 0 && <ul className="m-0 mt-3 flex list-none flex-wrap gap-2 p-0">
       {featured.map((s) => <li key={s.id} className="flex items-center gap-2 rounded-full border border-line py-1 pl-1 pr-3 text-sm"><Media className="size-7 overflow-hidden rounded-full bg-photo" src={s.logo} alt="" /><span className="text-ink">{s.name}</span></li>)}
-    </ul> : <p className="m-0 mt-3 text-sm text-muted">Loading…</p>)}
+    </ul> : <Skeleton variant="list" count={3} plain className="mt-3" />)}
   </Panel>
 }

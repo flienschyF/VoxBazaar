@@ -4,7 +4,7 @@ import { useState, type ComponentType, type ReactNode } from 'react'
 import { AlertTriangle, ArrowRight, CheckCircle2, ChevronRight, Circle, ClipboardList, CreditCard, DollarSign, ExternalLink, Link2, MessageCircle, Package, Plus, Store, Truck } from 'lucide-react'
 import { api } from '../api'
 import { useResource } from '../lib/useResource'
-import { Async, statusLabel } from '../components/ui'
+import { Async, EMPTY_CTA, EmptyState, statusLabel } from '../components/ui'
 import { Stars } from '../components/Reviews'
 import { config } from '../config'
 import { formatCents, formatDate } from '../lib/format'
@@ -32,7 +32,7 @@ const itemsSummary = (items: any[] = []) => {
 
 export function SellerOverview({ params }: { params: URLSearchParams }) {
   const res = useResource<any>(() => api.seller.dashboard(), [])
-  return <Async resource={res}>{(d: any) => <OverviewView d={d} welcome={!!params.get('welcome')} />}</Async>
+  return <Async resource={res} skeleton="list">{(d: any) => <OverviewView d={d} welcome={!!params.get('welcome')} />}</Async>
 }
 
 function OverviewView({ d, welcome }: { d: any; welcome: boolean }) {
@@ -128,16 +128,10 @@ function OverviewView({ d, welcome }: { d: any; welcome: boolean }) {
                 <p className="m-0 mt-1 text-sm">You earn <b className="tabular-nums">{formatCents(o.payoutCents)}</b></p>
               </li>)}
             </ul>
-          </> : <div className="rounded-xl bg-canvas px-4 py-8 text-center">
-            <Package size={26} aria-hidden="true" className="mx-auto text-vb-blue" />
-            <p className="m-0 mt-2 font-semibold text-ink">No orders yet</p>
-            <p className="m-0 mt-1 text-sm text-muted">Share your booth link to get your first sale.</p>
-            <div className="mt-4 flex flex-wrap justify-center gap-2">
-              <button type="button" onClick={copy} className="vbx-btn-outline"><Link2 size={16} aria-hidden="true" /> Copy booth link</button>
-              <a className="vbx-btn-outline" href={href(boothPath)}>View booth</a>
-            </div>
+          </> : <EmptyState compact icon={Package} title="No orders yet" body="Add more products or share Your Booth to get your first sale." cta={EMPTY_CTA.dashboardProducts}
+            action={<button type="button" onClick={copy} className="vbx-btn-outline"><Link2 size={16} aria-hidden="true" /> Copy booth link</button>}>
             <p className="m-0 mt-2 min-h-5 text-xs text-muted" role="status">{copied === 'done' ? 'Booth link copied.' : copied === 'failed' ? `Couldn’t copy. Your link is ${boothUrl}` : ''}</p>
-          </div>}
+          </EmptyState>}
         </Panel>
 
         <Panel title="Products & inventory" action={<PanelLink to="/studio/products">Manage products</PanelLink>}>

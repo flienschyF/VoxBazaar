@@ -14,10 +14,11 @@ const stockOf = (p: any) => (p.variants?.options?.some((o: any) => o.stock != nu
  * `eager` photos (top of the page) load first with high priority and appear without a fade.
  * A missing or broken file shows a quiet image mark in the photo tone, never the browser's
  * broken-image icon; `fallback` replaces that mark (a shop's initial for a missing logo).
+ * `srcSet`/`sizes` pass through to the <img> for files that come in several widths (the home hero).
  * `alt=""` marks a decorative photo, e.g. one next to its own title: its placeholder is hidden from
  * screen readers too.
  */
-export function Media({ src, alt, className = '', eager = false, fallback }: { src?: string | null; alt: string; className?: string; eager?: boolean; fallback?: ReactNode }) {
+export function Media({ src, alt, className = '', eager = false, fallback, srcSet, sizes }: { src?: string | null; alt: string; className?: string; eager?: boolean; fallback?: ReactNode; srcSet?: string; sizes?: string }) {
   const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(false)
   const img = useRef<HTMLImageElement>(null)
@@ -34,7 +35,7 @@ export function Media({ src, alt, className = '', eager = false, fallback }: { s
     return () => { live = false }
   }, [src, eager])
   return <div className={'vb-media ' + className}>{!failed && src
-    ? <img ref={img} src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async"
+    ? <img ref={img} src={src} srcSet={srcSet} sizes={sizes} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async"
         data-loading={loading || undefined} onLoad={() => setLoading(false)} onError={() => { setLoading(false); setFailed(true) }} />
     : fallback ?? <div className="vb-photo-fallback" {...(alt ? { role: 'img', 'aria-label': alt } : { 'aria-hidden': true })}><ImageIcon strokeWidth={1.5} aria-hidden="true" /></div>}</div>
 }
@@ -88,9 +89,9 @@ export function ProductCard({ product: p, showShop = true, eager = false }: { pr
   </article>
 }
 
-export function ShopCard({ shop }: { shop: any }) {
+export function ShopCard({ shop, eager = false }: { shop: any; eager?: boolean }) {
   return <article className="vb-booth-card">
-    <a href={href('/shop/' + shop.slug)} aria-label={`Visit ${shop.name}`}><Media src={shop.cover} alt={`${shop.name} storefront`} className="vb-booth-image" /></a>
+    <a href={href('/shop/' + shop.slug)} aria-label={`Visit ${shop.name}`}><Media src={shop.cover} alt={`${shop.name} storefront`} eager={eager} className="vb-booth-image" /></a>
     <div className="vb-booth-content">
       <span className="vb-category-label">{shop.city}, {shop.stateName || shop.state}{shop.founding ? ' · Founding Maker' : ''}</span>
       <div className="vb-shop-trust">{shop.verified && <VerifiedBadge compact />}{shop.ratingCount > 0 && <Stars value={shop.ratingAvg} count={shop.ratingCount} size={12} />}</div>

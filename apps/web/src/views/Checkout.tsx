@@ -6,12 +6,12 @@ import { api } from '../api'
 import { config } from '../config'
 import { Media } from '../components/Cards'
 import { PageIntro } from '../components/Layout'
-import { EmptyState, ErrorState, FieldError, FormAlert, LoadingBlock, statusLabel } from '../components/ui'
+import { ErrorState, FieldError, FormAlert, LoadingBlock, statusLabel } from '../components/ui'
 import { CHECKOUT_ERRORS, CHECKOUT_RESUME_ERRORS, explainError } from '../lib/apiErrors'
 import { StarInput } from '../components/Reviews'
 import { useCart } from '../state/cart'
 import { useSession } from '../state/session'
-import { useQuote } from './Cart'
+import { EmptyBag, useQuote } from './Cart'
 import { useResource, fieldErrors } from '../lib/useResource'
 import { formatCents, formatDate, processingLabel } from '../lib/format'
 import { loadStripe } from '../lib/stripe'
@@ -93,9 +93,9 @@ export function CheckoutPage() {
   const errs = fieldErrors(status.error)
   useEffect(() => { if (user) setForm((f) => ({ ...f, email: f.email || user.email, fullName: f.fullName || user.fullName })) }, [user])
 
-  if (!cart.ready || !sessionReady) return <div className="vb-container vb-page"><LoadingBlock label="Preparing checkout…" /></div>
-  if (!cart.items.length) return <div className="vb-container vb-page"><EmptyState title="Your bag is empty" body="Add something you love, then come back to check out." action={<a className="vb-button" href={href('/products')}>Shop All</a>} /></div>
-  if (loading && !quote) return <div className="vb-container vb-page"><LoadingBlock label="Preparing checkout…" /></div>
+  if (!cart.ready || !sessionReady) return <div className="vb-container vb-page min-h-screen"><LoadingBlock label="Preparing checkout…" /></div>
+  if (!cart.items.length) return <div className="vb-container vb-page"><EmptyBag /></div>
+  if (loading && !quote) return <div className="vb-container vb-page min-h-screen"><LoadingBlock label="Preparing checkout…" /></div>
   if (error) return <div className="vb-container vb-page"><ErrorState error={error} /></div>
   const recoveryOnly = quote.errors.length > 0
   // A reservation may have consumed the final item before its response was lost. Keep the form accessible;
@@ -256,7 +256,7 @@ export function OrderPage({ id, params }: { id: string; params: URLSearchParams 
     }
   }, [id, key, payRequested, res.data?.id, res.data?.payment?.status, res.data?.payment?.reconciliationRequired])
   const placed = params.get('placed') === '1'
-  if (res.loading && !res.data) return <div className="vb-container vb-page"><LoadingBlock label="Loading your order…" /></div>
+  if (res.loading && !res.data) return <div className="vb-container vb-page min-h-screen"><LoadingBlock label="Loading your order…" /></div>
   if (res.error) return <div className="vb-container vb-page"><ErrorState error={res.error} title={res.error.status === 403 ? 'Sign in to see this order' : undefined} /></div>
   const o = res.data
   const state = checkoutState(o.payment)
@@ -276,10 +276,10 @@ export function OrderPage({ id, params }: { id: string; params: URLSearchParams 
     {!placed && <PageIntro eyebrow="Order" title={`Order ${o.id}`} description={`Placed ${formatDate(o.createdAt)} · ${o.email}`} />}
     <div className="vb-commerce-confirm-number">Order number <strong>{o.id}</strong> · placed {formatDate(o.createdAt)}</div>
     <div className="vb-commerce-order-list">
-      {o.vendorOrders.map((v: any) => <article className="vb-commerce-card" key={v.id}>
+      {o.vendorOrders.map((v: any, vi: number) => <article className="vb-commerce-card" key={v.id}>
         <div className="vb-commerce-row between"><div><span className="vb-eyebrow">{v.id}</span><h2><a href={href('/shop/' + v.shop.slug)}>{v.shop.name}</a></h2></div><span className="vb-commerce-status">{review ? 'Payment review' : statusLabel(v.status)}</span></div>
-        {v.items.map((l: any) => <div key={l.productId + (l.variant || '') + (l.personalization || '')}>
-          <div className="vb-commerce-cart-row"><Media src={l.image} alt="" /><div><strong>{l.title}</strong><p>{[l.variant, l.personalization && `“${l.personalization}”`, `Qty ${l.quantity}`].filter(Boolean).join(' · ')}</p></div><b>{formatCents(l.lineCents)}</b></div>
+        {v.items.map((l: any, li: number) => <div key={l.productId + (l.variant || '') + (l.personalization || '')}>
+          <div className="vb-commerce-cart-row"><Media src={l.image} alt="" eager={vi === 0 && li < 3} /><div><strong>{l.title}</strong><p>{[l.variant, l.personalization && `“${l.personalization}”`, `Qty ${l.quantity}`].filter(Boolean).join(' · ')}</p></div><b>{formatCents(l.lineCents)}</b></div>
           {['delivered', 'picked_up'].includes(v.status) && (v.reviewedProductIds?.includes(l.productId)
             ? <p className="vb-commerce-muted"><Star size={14} fill="currentColor" /> Thanks for reviewing this item.</p>
             : <ReviewForm order={o} vo={v} item={l} accessKey={key} onDone={res.reload} />)}

@@ -3,11 +3,11 @@
 // PATCH /api/admin/sellers/:id { status, reason } or { featured } (sellers:review), exactly as before.
 // The API requires a reason for rejecting or suspending and emails the seller on every status change.
 import { useRef, useState, type ReactNode } from 'react'
-import { AlertTriangle, ExternalLink, Search, Star } from 'lucide-react'
+import { AlertTriangle, ExternalLink, Search, Star, Store } from 'lucide-react'
 import { can } from '@voxbazaar/shared'
 import { api } from '../api'
 import { useResource, fieldErrors } from '../lib/useResource'
-import { Async, FormAlert, statusLabel } from '../components/ui'
+import { Async, EmptyState, FormAlert, statusLabel } from '../components/ui'
 import { Media } from '../components/Cards'
 import { useSession } from '../state/session'
 import { formatDate } from '../lib/format'
@@ -41,7 +41,7 @@ export function AdminSellers() {
   return <div className="flex flex-col gap-5">
     <PageHeader overline="Marketplace Admin" title="Sellers & verification" description={canReview ? 'Review new booths and their verification details, approve them, or suspend shops that break policy.' : 'View sellers and their verification status. Your role can’t approve or suspend shops.'} />
     <p ref={noticeRef} tabIndex={-1} role="status" className={'m-0 rounded-xl bg-success-wash px-4 py-3 text-sm font-semibold text-success outline-offset-2 ' + (notice ? '' : 'sr-only')}>{notice}</p>
-    <Async resource={res}>{(list) => {
+    <Async resource={res} skeleton="list">{(list) => {
       const counts = Object.fromEntries(TABS.map(([k]) => [k, k === 'all' ? list.length : list.filter((s) => s.status === k).length]))
       const needle = q.trim().toLowerCase()
       const shown = list.filter((s) => tab === 'all' || s.status === tab).filter((s) => !needle || [s.name, s.owner?.email, s.owner?.fullName, s.city, s.category].join(' ').toLowerCase().includes(needle))
@@ -58,7 +58,7 @@ export function AdminSellers() {
             </label>
           </div>
           <p aria-live="polite" className="m-0 mt-3 text-sm text-muted">{shown.length} of {list.length} sellers</p>
-          {shown.length === 0 ? <p className="m-0 mt-3 rounded-xl bg-canvas px-4 py-6 text-center text-sm text-muted">{tab === 'pending' && !needle ? 'No applications waiting for review.' : 'No sellers match this view.'}</p> : <>
+          {!list.length ? <EmptyState compact className="mt-3" icon={Store} title="No sellers yet" body="Shops appear here when makers apply through Open Your Shop. New applications wait under Awaiting review." /> : shown.length === 0 ? <p className="m-0 mt-3 rounded-xl bg-canvas px-4 py-6 text-center text-sm text-muted">{tab === 'pending' && !needle ? 'No applications waiting for review.' : 'No sellers match this view.'}</p> : <>
             <div className="mt-2 hidden overflow-x-auto lg:block">
               <table className="w-full border-collapse text-left text-sm">
                 <caption className="sr-only">Sellers</caption>
