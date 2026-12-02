@@ -35,6 +35,10 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      # Source-only safety guard: documentation-only SQL proposals must stay unexecutable and unchanged.
+      # Runs before install; it needs only Node and no database or credentials.
+      - run: node scripts/security/check-sql-proposals.mjs
+      - run: node --test scripts/security/check-sql-proposals.test.mjs
       # The API still runs on Bun until the Fastify migration lands.
       - uses: oven-sh/setup-bun@v2
       - run: pnpm install --frozen-lockfile
