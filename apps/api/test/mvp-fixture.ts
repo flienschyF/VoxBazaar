@@ -22,7 +22,7 @@ async function main(){
     // Migrations PR 0008-0013: staged apply. 0010 and 0011 refuse until a Super Admin has a second factor and a canary
     // reset mail was delivered, so the runner stops after 0009 (--to), the operator steps run, then 0010-0013 follow.
     try{
-      const migrations=await loadMigrations();if(migrations.length!==14)throw Error('EXPECTED_FOURTEEN')
+      const migrations=await loadMigrations();if(migrations.length!==16)throw Error('EXPECTED_SIXTEEN')
       await executeMigrations(migrationDriver(migrator),migrations,{to:'0009'})
       await operatorStepsBetween0009And0010({migrator,app,mailer})
       await executeMigrations(migrationDriver(migrator),migrations)
@@ -55,7 +55,7 @@ async function main(){
       await db`insert into voxbazaar.vendor_orders(id,order_id,shop_id,items,delivery,processing_days,subtotal_cents,shipping_cents,tax_cents,platform_fee_cents,payout_cents,status) values('MVP-REVIEW-1','MVP-REVIEW','shop_sellerA',${db.json([{productId:'product_sellerA',title:'Synthetic review item',quantity:1,unitCents:100,lineCents:100}])},'ship',${db.json([2,4])},100,0,0,5,95,'awaiting_shipment')`
     }
     writeFileSync(c.accountsFile,JSON.stringify(accounts),{mode:0o600})
-    }); console.log(JSON.stringify({event:'mvp_fixture',status:'PASS',schema:'real migrations 0001-0014 via restricted vb_migrator (staged at 0009 with operator steps)',migrationsExecuted:'disposable local only'}))
+    }); console.log(JSON.stringify({event:'mvp_fixture',status:'PASS',schema:'real migrations 0001-0016 via restricted vb_migrator (staged at 0009 with operator steps)',migrationsExecuted:'disposable local only'}))
   }finally{await db.close()}
 }
 main().catch(e=>{console.error('MVP_FIXTURE_FAILED: '+e.message);process.exitCode=1})

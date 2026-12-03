@@ -372,7 +372,7 @@ async function main() {
     await operatorStepsBetween0009And0010({migrator,app,mailer})
   })
   if(!schemaReady)return
-  schemaReady=await check('Apply the remaining committed migrations 0010-0014 in manifest order',async()=>{
+  schemaReady=await check('Apply the remaining committed migrations 0010-0016 in manifest order',async()=>{
     await runner([])
     assert.deepEqual([...await app`select name from schema_migrations order by id`].map(r=>r.name),migrations.map(m=>m.name))
   })
@@ -428,7 +428,7 @@ async function main() {
     assert.equal((await app`select id from schema_migrations`).length,migrations.length)
   })
 
-  await check('Rollback 0014 -> 0008 restores the exact post-0007 schema; staged re-apply reproduces 0014 (separate fresh database)',async()=>{
+  await check('Rollback 0016 -> 0008 restores the exact post-0007 schema; staged re-apply reproduces 0016 (separate fresh database)',async()=>{
     const db=c.database+'_rollback'
     await admin.unsafe('CREATE DATABASE '+sqlName(db))
     const owner=rawClient(c.adminUser,c.adminPassword,db),mail=rawClient('vb_mailer',mailerPassword,db)
@@ -447,7 +447,7 @@ async function main() {
     await operatorStepsBetween0009And0010({migrator:rMigrator,app:rApp,mailer:mail})
     await executeMigrations(migrationDriver(rMigrator),migrations)
     const after0013=await fingerprint()
-    assert.deepEqual(await rollback0013To(rMigrator),['0014_audit_log_email_privacy','0013_staff_mfa_lock_and_row_validation','0012_connect_account_operations',
+    assert.deepEqual(await rollback0013To(rMigrator),['0016_event_applications_and_booths','0015_event_organizers_and_events','0014_audit_log_email_privacy','0013_staff_mfa_lock_and_row_validation','0012_connect_account_operations',
       '0011_password_reset_cutover','0010_revoke_direct_auth_writes','0009_session_lineage_auth_hardening','0008_staff_identity_additive'])
     assert.equal((await owner`select max(id) as last from voxbazaar.schema_migrations`)[0].last,'0007')
     assert.equal(await fingerprint(),after0007)

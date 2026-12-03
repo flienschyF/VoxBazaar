@@ -1,0 +1,25 @@
+-- Reverse of 0016. OPERATOR SCRIPT (DROP is forbidden in forward migrations); run as vb_migrator with SET LOCAL ROLE
+-- vb_owner, like the other reverse drafts. Removes tenant applications, booths and their history, and the booth-release
+-- trigger on events. DATA LOSS: every tenant application and booth row is deleted with the tables; refused while any exist.
+DO $pre$
+BEGIN
+  IF (SELECT max(id) FROM voxbazaar.schema_migrations) <> '0016' THEN
+    RAISE EXCEPTION 'VBX_ROLLBACK_REFUSED: 0016 is not the latest applied migration';
+  END IF;
+  IF EXISTS (SELECT 1 FROM voxbazaar.event_tenant_applications) THEN
+    RAISE EXCEPTION 'VBX_ROLLBACK_REFUSED: tenant applications exist; export them first';
+  END IF;
+END
+$pre$;
+DROP TRIGGER events_release_booths ON voxbazaar.events;
+DROP FUNCTION voxbazaar.events_release_booths();
+DROP TABLE voxbazaar.event_booth_status_history;
+DROP TABLE voxbazaar.event_booths;
+DROP TABLE voxbazaar.event_tenant_application_history;
+DROP TABLE voxbazaar.event_tenant_applications;
+DROP FUNCTION voxbazaar.event_tenant_applications_release_booths();
+DROP FUNCTION voxbazaar.event_booths_record_status();
+DROP FUNCTION voxbazaar.event_booths_guard();
+DROP FUNCTION voxbazaar.event_tenant_applications_record_status();
+DROP FUNCTION voxbazaar.event_tenant_applications_guard();
+DELETE FROM voxbazaar.schema_migrations WHERE id = '0016';

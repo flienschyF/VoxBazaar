@@ -1,0 +1,22 @@
+-- Reverse of 0015. OPERATOR SCRIPT; run as vb_migrator with SET LOCAL ROLE vb_owner after 0016 is reversed. Removes
+-- organizers, events, their history and the event functions. DATA LOSS: refused while any organizer row exists.
+DO $pre$
+BEGIN
+  IF (SELECT max(id) FROM voxbazaar.schema_migrations) <> '0015' THEN
+    RAISE EXCEPTION 'VBX_ROLLBACK_REFUSED: 0015 is not the latest applied migration';
+  END IF;
+  IF EXISTS (SELECT 1 FROM voxbazaar.event_organizers) THEN
+    RAISE EXCEPTION 'VBX_ROLLBACK_REFUSED: organizers exist; export them first';
+  END IF;
+END
+$pre$;
+DROP TABLE voxbazaar.event_status_history;
+DROP TABLE voxbazaar.events;
+DROP TABLE voxbazaar.event_organizer_status_history;
+DROP TABLE voxbazaar.event_organizers;
+DROP FUNCTION voxbazaar.events_record_status();
+DROP FUNCTION voxbazaar.events_guard();
+DROP FUNCTION voxbazaar.event_organizers_record_status();
+DROP FUNCTION voxbazaar.event_organizers_guard();
+DROP FUNCTION voxbazaar.event_actor_valid(text, text);
+DELETE FROM voxbazaar.schema_migrations WHERE id = '0015';

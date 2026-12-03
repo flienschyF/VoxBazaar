@@ -105,18 +105,19 @@ describe('seed/integration guards before any database import', () => {
 
 describe('offline migration plan/checksum and schema compatibility', () => {
   // Updated in the migrations PR 0008-0013 (owner approval 2026-11-21): 13 manifests; 0014 (mail outbox audit privacy,
-  // PR #93 review) makes 14. Table counts below per migration.
-  test('exactly the fourteen ordered manifests are loaded; original proposal/legacy SQL cannot be discovered', async () => {
+  // PR #93 review) makes 14; 0015-0016 (Event Bazaar, 2026-11-30) make 16. Table counts below per migration.
+  test('exactly the sixteen ordered manifests are loaded; original proposal/legacy SQL cannot be discovered', async () => {
     const migrations=await loadMigrations()
-    expect(migrations.map(m=>m.id)).toEqual(['0001','0002','0003','0004','0005','0006','0007','0008','0009','0010','0011','0012','0013','0014'])
+    expect(migrations.map(m=>m.id)).toEqual(['0001','0002','0003','0004','0005','0006','0007','0008','0009','0010','0011','0012','0013','0014','0015','0016'])
     expect(migrations.every(m=>m.name.startsWith(m.id+'_'))).toBe(true)
     expect(migrations.every(m=>!m.sql.includes('public.'))).toBe(true)
     expect(migrations[0]!.sql.match(/CREATE TABLE voxbazaar\./g)).toHaveLength(15)
     expect(migrations[1]!.sql.match(/CREATE TABLE voxbazaar\./g)).toHaveLength(2)
     expect(migrations[4]!.sql.match(/CREATE TABLE voxbazaar\./g)).toEqual(['CREATE TABLE voxbazaar.'])
     expect(migrations[5]!.sql.match(/CREATE TABLE voxbazaar\./g)).toEqual(['CREATE TABLE voxbazaar.'])
-    // 0008 staff_mfa, staff_sessions; 0009 login_sessions, login_throttle, password_resets, mail_outbox; 0012 connect_account_operations
-    expect(migrations.slice(7).map(m=>(m.sql.match(/CREATE TABLE voxbazaar\./g)||[]).length)).toEqual([2,4,0,0,1,0,0])
+    // 0008 staff_mfa, staff_sessions; 0009 login_sessions, login_throttle, password_resets, mail_outbox; 0012 connect_account_operations;
+    // 0015 event_organizers, events + 2 history; 0016 event_tenant_applications, event_booths + 2 history
+    expect(migrations.slice(7).map(m=>(m.sql.match(/CREATE TABLE voxbazaar\./g)||[]).length)).toEqual([2,4,0,0,1,0,0,4,4])
   })
   test('0005-0007 keep RLS off, grant vb_app read-only access to new tables and pin every function search_path', async () => {
     const later=(await loadMigrations()).slice(4,7).map(m=>m.sql).join('\n')
@@ -181,22 +182,22 @@ describe('offline migration plan/checksum and schema compatibility', () => {
       expect(() => assertMigrationPolicy('0005_probe.sql', '-- never DROP or TRUNCATE here; no BEGIN/COMMIT\nCREATE TABLE voxbazaar.t (id int);\n')).not.toThrow()
     })
   })
-  test('0008-0014 keep RLS off, never grant ALL or to PUBLIC, and pin every function search_path', async () => {
+  test('0008-0016 keep RLS off, never grant ALL or to PUBLIC, and pin every function search_path', async () => {
     const auth=(await loadMigrations()).slice(7)
     const code=auth.map(m=>m.sql.split('\n').filter(l=>!l.trimStart().startsWith('--')).join('\n')).join('\n')
     expect(code).not.toMatch(/ROW LEVEL SECURITY/i)
     expect(code).not.toMatch(/GRANT\s+ALL|TO\s+PUBLIC|WITH\s+GRANT\s+OPTION/i)
     // 0014 adds mask_email, mask_emails, audit_log_mask_emails and outbox_health and replaces claim_outbox and fail_outbox
-    // (CREATE OR REPLACE, same pin).
+    // (CREATE OR REPLACE, same pin). 0015 adds 5 event functions and 0016 adds 6.
     const functions=code.split(/CREATE (?:OR REPLACE )?FUNCTION /).slice(1).map(f=>f.slice(0,f.search(/\bAS \$[a-z_]*\$/)))
-    expect(functions).toHaveLength(60)
+    expect(functions).toHaveLength(71)
     for (const f of functions) expect(f).toContain('SET search_path = pg_catalog, voxbazaar, pg_temp')
     for (const m of auth.slice(0, 6)) expect(m.sql).toContain('DO NOT APPLY before the\n-- backend chain #64-#78 is merged')
   })
   test('unknown/gapped/changed database receipts prevent execution', async () => {
     const m=await loadMigrations()
-    expect(pendingMigrations(m,[])).toHaveLength(14)
-    expect(pendingMigrations(m,m.slice(0,4)).map(x=>x.id)).toEqual(['0005','0006','0007','0008','0009','0010','0011','0012','0013','0014'])
+    expect(pendingMigrations(m,[])).toHaveLength(16)
+    expect(pendingMigrations(m,m.slice(0,4)).map(x=>x.id)).toEqual(['0005','0006','0007','0008','0009','0010','0011','0012','0013','0014','0015','0016'])
     expect(pendingMigrations(m,m)).toEqual([])
     expect(()=>pendingMigrations(m,[{...m[0]!,sha256:'f'.repeat(64)}])).toThrow('checksum')
     expect(()=>pendingMigrations(m,[m[1]!])).toThrow('ordered prefix')

@@ -238,7 +238,7 @@ try {
   await check('Post-migration: every voxbazaar relation is vb_owner-owned, RLS stays off, and API roles have no access', async () => {
     const rows = await su`select c.relname, c.relkind, pg_get_userbyid(c.relowner) as owner, c.relrowsecurity as rls, c.relacl::text as acl
       from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'voxbazaar' and c.relkind in ('r','S')`
-    assert.equal(rows.filter((r: any) => r.relkind === 'r').length, 27)   // H9 check on 2026-11-25: 27 tables after 0014
+    assert.equal(rows.filter((r: any) => r.relkind === 'r').length, 35)   // 27 after 0014 (H9 check 2026-11-25) + 8 Event Bazaar tables (0015-0016)
     for (const r of rows) { assert.equal(r.owner, 'vb_owner'); assert.equal(r.rls, false); assert(!/\b(anon|authenticated|service_role|authenticator)=/.test(r.acl || ''), r.relname) }
     const [api] = await su`select bool_or(has_schema_privilege(r.oid, 'voxbazaar', 'USAGE') or has_schema_privilege(r.oid, 'voxbazaar', 'CREATE')) as any_access
       from pg_roles r where r.rolname in ('anon','authenticated','service_role','authenticator')`

@@ -68,5 +68,15 @@
     "id": "0014",
     "name": "0014_audit_log_email_privacy.sql",
     "sha256": "555aa38f250d3f24dd83c464d8b19df26e9d059962cff812ae1fc2bfd410dce0"
+  },
+  {
+    "id": "0015",
+    "name": "0015_event_organizers_and_events.sql",
+    "sha256": "b9119b8a1c43b611652c4cd2db0aeac89972ed9e9b2410df256b3a79486ddbdd"
+  },
+  {
+    "id": "0016",
+    "name": "0016_event_applications_and_booths.sql",
+    "sha256": "53aede6f8683652f026cd13d631ed15963e86f6ef788e609e7369a59e6951f87"
   }
 ]
