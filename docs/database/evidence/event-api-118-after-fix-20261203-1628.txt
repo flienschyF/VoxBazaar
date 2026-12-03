@@ -1,0 +1,114 @@
+commit 699f512a0a0413af3bb2f71446ca826778b86db8
+applied 0014 0014_audit_log_email_privacy.sql
+applied 0015 0015_event_organizers_and_events.sql
+applied 0016 0016_event_applications_and_booths.sql
+server_version_num 170011
+PASS organizer apply without actor is refused
+PASS organizer apply for another user is refused
+PASS disabled member cannot apply
+PASS unknown member as organizer is refused
+PASS a member posing as staff is refused
+PASS member applies as organizer
+PASS vb_app cannot insert status directly
+PASS organizer cannot approve itself
+PASS a member cannot approve as staff
+PASS staff approves organizer
+PASS organizer history has both steps with actors
+PASS second member applies
+PASS reject needs a reason
+PASS staff rejects with reason
+PASS rejected member re-applies (rejected -> pending)
+PASS vb_app cannot change user_id
+PASS unapproved organizer cannot create an event
+PASS unknown time zone is refused
+PASS ends before start is refused
+PASS address without confirmation is refused
+PASS address without venue name is refused
+PASS confirmation by another user is refused
+PASS organizer creates a draft event with a confirmed public venue
+PASS changing the address without a new confirmation is refused
+PASS changing the address with a new confirmation works
+PASS staff cannot publish (organizer only)
+PASS another member cannot edit the event
+PASS organizer publishes
+PASS slug is locked once published
+PASS organizer cannot unpublish (staff only)
+PASS staff unpublish needs a reason
+PASS staff unpublishes with a reason
+PASS organizer republishes
+PASS system actor must be a named job
+PASS completed only after the end
+PASS vb_app cannot move an event to another organizer
+PASS vb_app cannot write event history
+PASS vb_app cannot delete events
+PASS event history records each transition, actor and reason
+PASS applying while applications are closed is refused
+PASS organizer opens applications
+PASS tenant cannot apply for someone else
+PASS shop must belong to the applicant
+PASS disabled member cannot apply as tenant
+PASS tenant applies with own shop
+PASS second active application is refused
+PASS tenant withdraws
+PASS withdrawn is terminal
+PASS tenant re-applies with a new row
+PASS reject needs a reason
+PASS organizer rejects with reason
+PASS third application allowed
+PASS third application withdrawn
+PASS fourth application is refused (max 3)
+PASS another organizer cannot decide
+PASS tenant cannot accept itself
+PASS concurrent accepts under capacity 1: second waits, then is refused
+PASS booth for a non-accepted application is refused
+PASS tenant cannot assign a booth
+PASS organizer assigns booth A-1
+PASS capacity raised to 3, second tenant accepted
+PASS duplicate booth code is refused
+PASS second booth for one application is refused
+PASS booth with an application of another event is refused (FK)
+PASS organizer assigns booth A-2
+PASS vb_app cannot move a booth to another application
+PASS tenant cancels accepted application: its booth is released in the same transaction
+PASS cascade released the booth, history names the tenant
+PASS released booth is terminal
+PASS released code A-1 can be used again
+PASS event cancel needs a reason
+PASS organizer cancels the event: every booth is released
+PASS no assigned booths and applications closed after cancel
+PASS cancelled event is terminal
+PASS 8 new tables; no PUBLIC EXECUTE; no access for vb_mailer/anon/authenticated; vb_app has no DELETE
+RESULT PASS passed=75 failed=0
+api suite server_version_num 170011
+PASS organizer creates an event through the API (insert into events … returning)
+PASS member applies through the API (insert into event_tenant_applications … returning)
+PASS organizer assigns a booth through the API (insert into event_booths … returning)
+PASS concurrent accept round 1: both requests waited on the event lock
+PASS concurrent accept round 1: one 200, one 409 CAPACITY_REACHED
+PASS concurrent accept round 1: database holds exactly 1 accepted, 1 history row
+PASS concurrent accept round 2: both requests waited on the event lock
+PASS concurrent accept round 2: one 200, one 409 CAPACITY_REACHED
+PASS concurrent accept round 2: database holds exactly 1 accepted, 1 history row
+PASS concurrent accept round 3: both requests waited on the event lock
+PASS concurrent accept round 3: one 200, one 409 CAPACITY_REACHED
+PASS concurrent accept round 3: database holds exactly 1 accepted, 1 history row
+PASS concurrent booth code: both waited, one 201, one 409 BOOTH_TAKEN, one row
+PASS organizer 2 gets 404 on every route of organizer 1's event (8 routes)
+PASS organizer 2's own list never contains organizer 1's events
+PASS organizer 1 cannot decide an application of organizer 2's event through its own event (404)
+PASS organizer 1 cannot give its booth to organizer 2's applicant (404)
+PASS a member cannot withdraw another member's application (404)
+PASS my-applications lists only the member's own rows
+PASS nothing changed in the database for organizer 1's event
+PASS store bypassing the API: a member acting as staff is refused (VBX_ACTOR_NOT_AUTHORIZED)
+PASS store bypassing the API: another organizer as actor is refused (VBX_NOT_YOURS)
+PASS store bypassing the API: an unknown member as actor is refused
+PASS store bypassing the API: an unnamed system job is refused
+PASS store bypassing the API: the owner acting with the wrong kind (tenant) is refused
+PASS stale session of a disabled member: application refused by the database (403 FORBIDDEN)
+PASS disabled member with a normal session: 401
+PASS a member who is not an organizer cannot create an event (403)
+PASS no row was written for the refused actors
+PASS no pooled connection keeps vbx.actor after its transaction
+PASS event history names the session user as organizer for every API change
+API RESULT PASS passed=31 failed=0

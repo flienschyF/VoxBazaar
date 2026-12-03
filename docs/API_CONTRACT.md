@@ -273,3 +273,102 @@ authorize another account creation. Multi-instance/global rate limits remain an 
 ### Connect dispatch and manual review invariants
 
 The claim timestamp is not the dispatch timestamp. An explicitly recorded never-dispatched operation may make its first account request using its original frozen parameters and key after a long preflight outage. Immediately before account POST, a committed restricted-role transaction records dispatch intent using the database clock. A crash after that boundary is uncertain even if fetch did not run. The 23-hour replay window never resets; absent or legacy telemetry cannot prove no dispatch. A review retry policy is sticky and requires separately owner-authorized recovery, including when the account is already bound. Ordinary retries cannot clear it.
+
+## Event Bazaar (migrations 0015-0016)
+
+Design: `docs/proposals/EVENT_BAZAAR.md`. Implemented in `apps/api/src/routes/events.ts`. This section covers the
+routes that exist: organizers create and edit events, the public lists events, members apply for a booth, and
+organizers decide applications and assign booths. Organizer onboarding (`/api/events/organizer-applications`) and the
+Marketplace Admin event routes are described in the proposal and are not implemented yet.
+
+All timestamps are ISO 8601 with an offset, and every event carries its own `timeZone`: a client shows the event's
+local time and never silently re-renders it in the viewer's zone. v1 events are free, so no field here is a money field.
+
+### Public
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/events` | Published events. `?when=now\|soon\|all` (default `all`), `?state=NC`, `?page=`, `?limit=` (max 48). `meta` carries `total`, `page`, `limit` |
+| GET | `/api/events/:slug` | `{ event, tenants }`. `tenants`: `[{ boothCode, sellsDescription, shopSlug, shopName }]` |
+
+An event listing item is `{ id, slug, name, description, startsAt, endsAt, timeZone, city, state, stateName, venueName, venueAddress, applicationsOpen, applicationsCloseAt, capacityBooths, boothCount, organizer: { publicName } }`.
+`status` and `statusReason` are **not** public. A `draft`, unpublished (`published` → `draft`), `cancelled` or
+`completed` event is absent from the listing and answers **404** by slug — never 403, which would confirm it exists.
+
+`venueAddress` is only ever a public venue (a hall, park or community centre) that the organizer explicitly confirmed
+is not a private home. A seller's home address is never stored or shown (rule 7); sellers remain city and state only.
+
+### Member
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| POST | `/api/events/:slug/applications` | `{ sellsDescription, shopId? }`. 409 `APPLICATIONS_CLOSED`, 409 `ALREADY_APPLIED`, 409 `APPLICATION_LIMIT`, 422 on a `shopId` the caller does not own |
+| GET | `/api/events/my-applications` | The caller's own applications only, with `eventSlug`, `eventName`, `eventStartsAt`, `timeZone` (the event's own zone, the same field and format as `GET /api/events/:slug`) and `boothCode` |
+| PATCH | `/api/events/my-applications/:id` | `{ status: "withdrawn" }` only; anything else is 422. Another member's id is **404** |
+
+A member may hold one open (`pending` or `accepted`) application per event and make at most three attempts per event.
+
+### Organizer (`/api/organizer/*`)
+
+Scoped to the caller's own events server-side. A member who is not an approved organizer gets **403**; an event that
+exists but belongs to another organizer gets **404**, so event ids cannot be probed across the tenant boundary.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/organizer/events` | Own events, any status, with `status`, `statusReason`, `publicVenueConfirmedAt` |
+| POST | `/api/organizer/events` | `{ name, description, startsAt, endsAt, timeZone, city, state, venueName?, venueAddress?, publicVenueConfirmed?, capacityBooths?, applicationsCloseAt? }`. Created as `draft` |
+| PUT | `/api/organizer/events/:id` | Same body. 409 `EVENT_NOT_EDITABLE` once `cancelled` or `completed` |
+| PATCH | `/api/organizer/events/:id` | Either `{ status }` or `{ applicationsOpen, applicationsCloseAt? }` — exactly one of the two, or 422. 409 `INVALID_TRANSITION` |
+| GET | `/api/organizer/events/:id/applications` | `?status=`. `applicantEmail` is present **only** on accepted applications |
+| PATCH | `/api/organizer/events/:id/applications/:applicationId` | `{ status: "accepted" \| "rejected", reason? }`. 422 `REASON_REQUIRED` on reject, 409 `CAPACITY_REACHED` |
+| GET | `/api/organizer/events/:id/booths` | Booths of that event |
+| POST | `/api/organizer/events/:id/booths` | `{ boothCode, applicationId, sellsDescription? }`. 409 `BOOTH_TAKEN`, 409 `CAPACITY_REACHED`, 409 `INVALID_BOOTH` if the application is not accepted |
+| PATCH | `/api/organizer/events/:id/booths/:boothId` | `{ status: "released" }` or `{ boothCode?, sellsDescription? }`. 409 `BOOTH_RELEASED` |
+
+Validation on an event body: `endsAt` must be after `startsAt`, `state` must be a US state, `timeZone` must be an
+IANA name (the database checks it against `pg_timezone_names`), `capacityBooths` is 1-10000, and
+`applicationsCloseAt` must not be after `startsAt`. A `venueAddress` requires a `venueName` and
+`publicVenueConfirmed: true`; **changing** the address requires confirming again, and the stored confirmation is
+replaced and attributed to the acting user. Omitting the confirmation is 422 `PUBLIC_VENUE_CONFIRMATION_REQUIRED`.
+
+### Error codes added by this area
+
+| Code | Status | Meaning |
+| --- | --- | --- |
+| `APPLICATIONS_CLOSED` | 409 | The event is not published, or its application window is closed or past |
+| `ALREADY_APPLIED` | 409 | The member already has a `pending` or `accepted` application for this event |
+| `APPLICATION_LIMIT` | 409 | Three applications for this event have already been made |
+| `APPLICATION_CLOSED` | 409 | The application is already `rejected`, `withdrawn` or `cancelled` |
+| `APPLICATION_LOCKED` | 409 | An application can only be edited while `pending` |
+| `CAPACITY_REACHED` | 409 | `capacityBooths` is set and all booths are taken |
+| `INVALID_TRANSITION` | 409 | The status change is not allowed from the current status, for this role |
+| `EVENT_NOT_EDITABLE` | 409 | The event is `cancelled` or `completed` |
+| `EVENT_NOT_PUBLISHED` | 409 | The event must be `published` for this action |
+| `EVENT_NOT_ENDED` | 409 | An event can only be `completed` after `endsAt` |
+| `BOOTH_TAKEN` | 409 | The booth code is in use at this event, or the applicant already has a booth |
+| `BOOTH_RELEASED` | 409 | The booth is already released |
+| `SLUG_TAKEN` | 409 | An event with that web address exists |
+| `SLUG_LOCKED` | 409 | A published event's web address does not change |
+| `REASON_REQUIRED` | 422 | A reason is required to reject, cancel or unpublish |
+| `PUBLIC_VENUE_CONFIRMATION_REQUIRED` | 422 | A venue address needs the public-venue confirmation |
+
+A missing database grant (SQLSTATE 42501 with no `VBX_` code) and a busy database (`57014`, `55P03`) stay **503**:
+they are deployment faults, never reported to the client as its own error.
+
+### Event Bazaar invariants
+
+The acting identity is taken **only** from the authenticated session. Each write runs in one transaction that sets
+`vbx.actor` and `vbx.actor_type` transaction-locally (`set_config(..., true)`), so a pooled connection never carries
+one request's actor into the next, and no field of a request body can influence it.
+
+Status transitions are validated and recorded. Every status change of an event, an application or a booth is written
+to its history table by a database trigger, with the actor and actor type of the transaction that caused it — the API
+cannot write or skip a history row.
+
+Booth capacity is a hard limit enforced inside the transaction. The database guards lock the event row (`FOR UPDATE`)
+and then count accepted applications and assigned booths under that lock, so two simultaneous accepts for the last
+booth cannot both succeed: one is refused with `CAPACITY_REACHED`. Cancelling an accepted application, or cancelling
+the event, releases the affected booths in the same transaction.
+
+Tenant isolation is server-side. An organizer's reads are scoped by their own organizer id, and an application or
+booth is only addressable through the event that owns it, so a foreign id is indistinguishable from a missing one.

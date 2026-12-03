@@ -1,0 +1,85 @@
+commit 5c2f4fab1bb6ff4525a141bbdd4768dcd5bd558b
+applied 0014 0014_audit_log_email_privacy.sql
+applied 0015 0015_event_organizers_and_events.sql
+applied 0016 0016_event_applications_and_booths.sql
+server_version_num 160015
+PASS organizer apply without actor is refused
+PASS organizer apply for another user is refused
+PASS disabled member cannot apply
+PASS unknown member as organizer is refused
+PASS a member posing as staff is refused
+PASS member applies as organizer
+PASS vb_app cannot insert status directly
+PASS organizer cannot approve itself
+PASS a member cannot approve as staff
+PASS staff approves organizer
+PASS organizer history has both steps with actors
+PASS second member applies
+PASS reject needs a reason
+PASS staff rejects with reason
+PASS rejected member re-applies (rejected -> pending)
+PASS vb_app cannot change user_id
+PASS unapproved organizer cannot create an event
+PASS unknown time zone is refused
+PASS ends before start is refused
+PASS address without confirmation is refused
+PASS address without venue name is refused
+PASS confirmation by another user is refused
+PASS organizer creates a draft event with a confirmed public venue
+PASS changing the address without a new confirmation is refused
+PASS changing the address with a new confirmation works
+PASS staff cannot publish (organizer only)
+PASS another member cannot edit the event
+PASS organizer publishes
+PASS slug is locked once published
+PASS organizer cannot unpublish (staff only)
+PASS staff unpublish needs a reason
+PASS staff unpublishes with a reason
+PASS organizer republishes
+PASS system actor must be a named job
+PASS completed only after the end
+PASS vb_app cannot move an event to another organizer
+PASS vb_app cannot write event history
+PASS vb_app cannot delete events
+PASS event history records each transition, actor and reason
+PASS applying while applications are closed is refused
+PASS organizer opens applications
+PASS tenant cannot apply for someone else
+PASS shop must belong to the applicant
+PASS disabled member cannot apply as tenant
+PASS tenant applies with own shop
+PASS second active application is refused
+PASS tenant withdraws
+PASS withdrawn is terminal
+PASS tenant re-applies with a new row
+PASS reject needs a reason
+PASS organizer rejects with reason
+PASS third application allowed
+PASS third application withdrawn
+PASS fourth application is refused (max 3)
+PASS another organizer cannot decide
+PASS tenant cannot accept itself
+PASS concurrent accepts under capacity 1: second waits, then is refused
+PASS booth for a non-accepted application is refused
+PASS tenant cannot assign a booth
+PASS organizer assigns booth A-1
+PASS capacity raised to 3, second tenant accepted
+PASS duplicate booth code is refused
+PASS second booth for one application is refused
+PASS booth with an application of another event is refused (FK)
+PASS organizer assigns booth A-2
+PASS vb_app cannot move a booth to another application
+PASS tenant cancels accepted application: its booth is released in the same transaction
+PASS cascade released the booth, history names the tenant
+PASS released booth is terminal
+PASS released code A-1 can be used again
+PASS event cancel needs a reason
+PASS organizer cancels the event: every booth is released
+PASS no assigned booths and applications closed after cancel
+PASS cancelled event is terminal
+PASS 8 new tables; no PUBLIC EXECUTE; no access for vb_mailer/anon/authenticated; vb_app has no DELETE
+RESULT PASS passed=75 failed=0
+api suite server_version_num 160015
+FAIL organizer creates an event through the API (insert into events … returning) :: {"status":500,"error":{"code":"UNEXPECTED","message":"missing FROM-clause entry for table \"e\""}}
+API RESULT FAIL passed=0 failed=1 (stopped: no event can be created)
+EXIT 1
