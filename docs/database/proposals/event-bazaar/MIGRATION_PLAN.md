@@ -79,6 +79,8 @@ Added to `apps/api/test/postgres-isolated.test.ts` style suites and `migration-p
 
 ## 5. Rollout
 
+Detailed plan with steps, checks, rollback and the approvals list: `docs/database/migrations/SUPABASE_DEV_ROLLOUT_0015_0016.md`.
+
 Same staged process as 2026-11-25: digest review, `apply-hosted.ts --to <E1>`, checks, then `--to <E2>`, each with the
 owner's written approval; `vb_migrator` re-enabled only for the session and set back to `NOLOGIN` afterwards. No operator
 steps needed (no data prerequisites). The ADMIN/TEMP trust policy must be valid at that time (expires 2026-12-06 unless
