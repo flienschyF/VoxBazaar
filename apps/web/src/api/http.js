@@ -1,6 +1,7 @@
 // Remote implementation of the VoxBazaar API contract (see docs/API_CONTRACT.md).
 // The local adapter in ./local implements exactly the same functions.
 import { http, refreshSession, tokenStore, beginAuthentication, acceptAuthentication, logoutSession } from './client'
+import { prepareImageUpload } from '../lib/prepareImageUpload'
 
 const authenticate = async (path, body) => { const ticket = beginAuthentication(); const data = await http.post(path, body, { auth: false }); acceptAuthentication(data, ticket); return data.user }
 
@@ -96,6 +97,7 @@ export const httpApi = {
     create: (body) => http.post('/api/reports', body),
   },
   media: {
-    upload: (file) => { const f = new FormData(); f.append('file', file); return http.post('/api/media', f) },
+    // Photos are resized and stripped of metadata (GPS) in the browser first: see lib/prepareImageUpload.
+    upload: async (file, options) => { const f = new FormData(); f.append('file', await prepareImageUpload(file, options)); return http.post('/api/media', f) },
   },
 }

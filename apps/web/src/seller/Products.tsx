@@ -158,7 +158,7 @@ function ProductForm({ initial, onReload }: { initial: Form; onReload: () => voi
 
   const upload = async (file: File, field: 'images' | 'video') => {
     setUploading(field); setState((s) => ({ ...s, error: null }))
-    try { const { url } = await api.media.upload(file); field === 'images' ? set('images', [...f.images, url].slice(0, 8)) : set('videoUrl', url) } catch (e) { setState((s) => ({ ...s, error: e })) } finally { setUploading('') }
+    try { const { url } = await api.media.upload(file, { maxEdge: 2000 }); field === 'images' ? set('images', [...f.images, url].slice(0, 8)) : set('videoUrl', url) } catch (e) { setState((s) => ({ ...s, error: e })) } finally { setUploading('') }
   }
   const fail = (error: any) => {
     setState({ busy: false, error, saved: false })

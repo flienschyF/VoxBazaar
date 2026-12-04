@@ -43,7 +43,7 @@ function BoothForm({ shop }: { shop: any }) {
   const errs: Record<string, string> = { ...fieldErrors(state.error), ...localErrs }
   const upload = async (file: File, k: 'logo' | 'cover') => {
     setUploading(k); setState((s) => ({ ...s, error: null }))
-    try { const { url } = await api.media.upload(file); set(k, url) } catch (e) { setState((s) => ({ ...s, error: e })) } finally { setUploading('') }
+    try { const { url } = await api.media.upload(file, { maxEdge: k === 'cover' ? 2400 : 800 }); set(k, url) } catch (e) { setState((s) => ({ ...s, error: e })) } finally { setUploading('') }
   }
   const submit = async (e?: FormEvent) => {
     e?.preventDefault()
